@@ -1,0 +1,998 @@
+.pagina {
+  width: min(1000px, 92%);
+  margin: 0 auto;
+  padding: 40px 0;
+  text-align: center;
+}
+
+.cabecalho {
+  margin-bottom: 30px;
+}
+
+.etiqueta {
+  color: #22d3ee;
+  font-size: 12px;
+  letter-spacing: 4px;
+}
+
+h1 {
+  margin: 12px 0;
+  font-size: clamp(40px, 8vw, 70px);
+  color: #ffffff;
+  text-shadow: 4px 4px 0 #6d28d9, 0 0 18px #8b5cf6;
+}
+
+h1 span {
+  color: #22d3ee;
+}
+
+.subtitulo {
+  color: #aaa8d5;
+}
+
+/* Pesquisa e menu */
+.menu-pokemon {
+  width: min(600px, 100%);
+  margin: 0 auto 30px;
+  text-align: left;
+}
+
+.menu-pokemon label {
+  display: block;
+  margin-bottom: 10px;
+  color: #22d3ee;
+  font-weight: bold;
+}
+
+.menu-pokemon input,
+.menu-pokemon select {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 18px;
+  color: #ffffff;
+  background: #0c1025;
+  border: 3px solid #8b5cf6;
+  border-radius: 0;
+  outline: none;
+  box-shadow: 4px 4px 0 #312064;
+  font-family: "Courier New", monospace;
+}
+
+.menu-pokemon input:focus,
+.menu-pokemon select:focus {
+  box-shadow: 4px 4px 0 #312064, 0 0 14px #8b5cf6;
+}
+
+.menu-pokemon option {
+  color: #ffffff;
+  background: #10152d;
+  text-transform: capitalize;
+}
+
+/* Card principal */
+.cartao-pokemon {
+  width: min(100%, 560px);
+  min-height: 580px;
+  margin: 0 auto;
+  padding: 30px;
+  background: #10152d;
+  border: 3px solid #8b5cf6;
+  box-shadow: 6px 6px 0 #312064, 0 0 20px #6d28d966;
+}
+
+.numero {
+  color: #22d3ee;
+  text-align: right;
+}
+
+/* Sprite 8-bit ampliado */
+.pokemon-imagem {
+  display: block;
+  width: 360px;
+  height: 360px;
+  max-width: 100%;
+  margin: 10px auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter:
+    drop-shadow(6px 6px 0 #312064)
+    drop-shadow(0 0 12px #22d3ee);
+}
+
+.cartao-pokemon h2 {
+  margin: 10px 0 16px;
+  color: #ffffff;
+  font-size: 28px;
+  text-transform: capitalize;
+  text-shadow: 3px 3px 0 #312064;
+}
+
+.tipos {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tipo {
+  padding: 7px 12px;
+  color: #22d3ee;
+  background: #080d1d;
+  border: 2px solid #22d3ee;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.detalhes {
+  margin-top: 22px;
+  color: #c4b5fd;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.detalhes strong {
+  color: #ffffff;
+}
+
+/* Estatísticas */
+.estatisticas {
+  margin-top: 25px;
+  text-align: left;
+}
+
+.estatisticas h3 {
+  margin-bottom: 12px;
+  color: #22d3ee;
+}
+
+.estatisticas p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #34345c;
+  color: #c4b5fd;
+  text-transform: capitalize;
+}
+
+.estatisticas strong {
+  color: #ffffff;
+}
+
+/* Evoluções */
+.secao-evolucoes {
+  width: min(100%, 900px);
+  margin: 45px auto 0;
+}
+
+.secao-evolucoes h2 {
+  margin-bottom: 25px;
+  color: #22d3ee;
+  font-size: 20px;
+  letter-spacing: 3px;
+  text-shadow: 3px 3px 0 #312064;
+}
+
+.lista-evolucoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.evolucao {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.cartao-evolucao {
+  width: 170px;
+  min-height: 180px;
+  padding: 15px;
+  background: #10152d;
+  border: 3px solid #8b5cf6;
+  box-shadow: 4px 4px 0 #312064, 0 0 14px #6d28d966;
+}
+
+.cartao-evolucao img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(3px 3px 0 #312064);
+}
+
+.cartao-evolucao p {
+  color: #e8e7ff;
+  text-transform: capitalize;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.seta-evolucao {
+  color: #22d3ee;
+  font-size: 24px;
+  text-shadow: 0 0 10px #22d3ee;
+}
+
+/* Mensagens e rodapé */
+.mensagem {
+  margin: 20px 0;
+  color: #22d3ee;
+}
+
+.erro {
+  color: #fb7185;
+}
+
+footer {
+  margin-top: 40px;
+  color: #77749e;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* Ajustes para celulares */
+@media (max-width: 600px) {
+  .pagina {
+    padding: 25px 0;
+  }
+
+  .cartao-pokemon {
+    min-height: auto;
+    padding: 20px;
+  }
+
+  .pokemon-imagem {
+    width: 280px;
+    height: 280px;
+  }
+
+  .lista-evolucoes {
+    flex-direction: column;
+  }
+
+  .evolucao {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .seta-evolucao {
+    transform: rotate(90deg);
+  }
+}
+.cartao-pokemon {
+  width: min(100%, 430px);
+  margin: 28px auto;
+  padding: 24px;
+  background: linear-gradient(145deg, #171326, #0d0b16);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.numero {
+  margin: 0;
+  color: #a78bfa;
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-align: right;
+}
+
+.pokemon-imagem {
+  display: block;
+  width: 190px;
+  height: 190px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.22));
+}
+
+.cartao-pokemon h2 {
+  margin: 4px 0 12px;
+  color: #f5f3ff;
+  font-size: 1.7rem;
+  text-transform: capitalize;
+}
+
+.tipos {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.tipo {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: #ddd6fe;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.detalhes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  text-align: left;
+}
+
+.detalhes p {
+  margin: 0;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 9px;
+  color: #b8b3c7;
+  font-size: 0.82rem;
+}
+
+.detalhes p:last-child {
+  grid-column: 1 / -1;
+}
+
+.detalhes strong {
+  color: #f3e8ff;
+  font-weight: 600;
+}
+
+.estatisticas {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(167, 139, 250, 0.18);
+  text-align: left;
+}
+
+.estatisticas h3 {
+  margin: 0 0 10px;
+  color: #a78bfa;
+  font-size: 0.8rem;
+  letter-spacing: 1.5px;
+}
+
+.estatisticas p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 7px 0;
+  color: #c4bfd2;
+  font-size: 0.82rem;
+  text-transform: capitalize;
+}
+
+.estatisticas strong {
+  color: #f5f3ff;
+}
+
+@media (max-width: 480px) {
+  .cartao-pokemon {
+    padding: 18px;
+  }
+a
+  .pokemon-imagem {
+    width: 160px;
+    height: 160px;
+  }
+}
+/* Estatísticas */
+.estatisticas {
+  margin-top: 22px;
+  padding: 18px;
+  background: rgba(9, 7, 17, 0.65);
+  border: 1px solid rgba(167, 139, 250, 0.16);
+  border-radius: 14px;
+  text-align: left;
+}
+
+.estatisticas h3 {
+  margin: 0 0 16px;
+  color: #c4b5fd;
+  font-size: 0.78rem;
+  letter-spacing: 1.8px;
+}
+
+.stat-linha {
+  display: grid;
+  grid-template-columns: 90px 34px 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.stat-nome {
+  color: #bcb5ce;
+  font-size: 0.76rem;
+  text-transform: capitalize;
+}
+
+.stat-valor {
+  color: #f5f3ff;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.stat-barra {
+  height: 8px;
+  overflow: hidden;
+  background: #282238;
+  border-radius: 99px;
+}
+
+.stat-progresso {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7c3aed, #c084fc);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.35);
+  transition: width 0.4s ease;
+}
+
+/* Evoluções */
+.secao-evolucoes {
+  width: min(100%, 720px);
+  margin: 32px auto;
+  text-align: center;
+}
+
+.secao-evolucoes h2 {
+  margin-bottom: 18px;
+  color: #d8b4fe;
+  font-size: 1rem;
+  letter-spacing: 2px;
+}
+
+.lista-evolucoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.evolucao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cartao-evolucao {
+  width: 130px;
+  padding: 14px 10px;
+  background: linear-gradient(145deg, #191328, #100d19);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.cartao-evolucao:hover {
+  transform: translateY(-4px);
+  border-color: #a855f7;
+}
+
+.cartao-evolucao img {
+  display: block;
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  margin: 0 auto 6px;
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.2));
+}
+
+.cartao-evolucao p {
+  margin: 4px 0 8px;
+  color: #f3e8ff;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+.etapa-evolucao {
+  display: inline-block;
+  padding: 4px 9px;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.14);
+  border-radius: 99px;
+  font-size: 0.68rem;
+}
+
+.seta-evolucao {
+  color: #a78bfa;
+  font-size: 1.2rem;
+}
+
+.imagem-indisponivel {
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 6px;
+  color: #a78bfa;
+  font-size: 2rem;
+}
+
+@media (max-width: 520px) {
+  .stat-linha {
+    grid-template-columns: 78px 28px 1fr;
+    gap: 7px;
+  }
+
+  .lista-evolucoes {
+    gap: 8px;
+  }
+
+  .evolucao {
+    gap: 8px;
+  }
+
+  .cartao-evolucao {
+    width: 108px;
+    padding: 10px 6px;
+  }
+
+  .cartao-evolucao img,
+  .imagem-indisponivel {
+    width: 76px;
+    height: 76px;
+  }
+
+  .seta-evolucao {
+    font-size: 0.95rem;
+  }
+}
+/* Card que envolve toda a linha de evolução */
+.secao-evolucoes {
+  width: min(100% - 24px, 720px);
+  margin: 28px auto;
+  padding: 22px;
+  background: linear-gradient(145deg, #191328, #0d0b16);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+
+.secao-evolucoes h2 {
+  margin: 0 0 20px;
+  color: #d8b4fe;
+  font-size: 1rem;
+  letter-spacing: 1.5px;
+}
+
+.lista-evolucoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* Cada Pokémon dentro do card principal */
+.cartao-evolucao {
+  width: 120px;
+  padding: 12px 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 12px;
+}
+
+.cartao-evolucao img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.cartao-evolucao p {
+  margin: 6px 0;
+  color: #f3e8ff;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+.seta-evolucao {
+  color: #a78bfa;
+  font-size: 1.2rem;
+}
+
+@media (max-width: 520px) {
+  .secao-evolucoes {
+    padding: 16px 10px;
+  }
+
+  .lista-evolucoes {
+    gap: 8px;
+  }
+
+  .cartao-evolucao {
+    width: 100px;
+  }
+
+  .cartao-evolucao img {
+    width: 76px;
+    height: 76px;
+  }
+}
+/* Card único da linha de evolução */
+.secao-evolucoes {
+  width: min(100% - 24px, 900px);
+  margin: 30px auto;
+  padding: 22px;
+  background: linear-gradient(145deg, #191328, #0d0b16);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+
+.secao-evolucoes h2 {
+  margin: 0 0 22px;
+  color: #d8b4fe;
+  font-size: 1rem;
+  letter-spacing: 1.5px;
+}
+
+.lista-evolucoes {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.evolucao {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Card individual de cada Pokémon */
+.cartao-evolucao {
+  width: 170px;
+  padding: 14px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 14px;
+  color: #f3e8ff;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.cartao-evolucao:hover {
+  transform: translateY(-4px);
+  border-color: #a855f7;
+}
+
+.cartao-evolucao img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 8px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.2));
+}
+
+.cartao-evolucao h3 {
+  margin: 4px 0 10px;
+  color: #f3e8ff;
+  font-size: 0.95rem;
+  text-transform: capitalize;
+}
+
+.evolucao-tipos {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.evolucao-tipos span {
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: rgba(139, 92, 246, 0.18);
+  color: #ddd6fe;
+  font-size: 0.7rem;
+  text-transform: capitalize;
+}
+
+.evolucao-detalhes {
+  padding-top: 10px;
+  border-top: 1px solid rgba(167, 139, 250, 0.16);
+  text-align: left;
+}
+
+.evolucao-detalhes p {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 8px 0;
+  font-size: 0.72rem;
+}
+
+.evolucao-detalhes span {
+  color: #aaa1bd;
+}
+
+.evolucao-detalhes strong {
+  color: #f3e8ff;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-transform: capitalize;
+}
+
+.etapa-evolucao {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 9px;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.14);
+  border-radius: 99px;
+  font-size: 0.68rem;
+}
+
+.seta-evolucao {
+  color: #a78bfa;
+  font-size: 1.2rem;
+}
+
+.imagem-indisponivel {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 8px;
+  color: #a78bfa;
+  font-size: 2rem;
+}
+
+@media (max-width: 520px) {
+  .secao-evolucoes {
+    padding: 16px 10px;
+  }
+
+  .lista-evolucoes {
+    gap: 8px;
+  }
+
+  .evolucao {
+    gap: 8px;
+  }
+
+  .cartao-evolucao {
+    width: 145px;
+    padding: 12px 8px;
+  }
+
+  .cartao-evolucao img,
+  .imagem-indisponivel {
+    width: 76px;
+    height: 76px;
+  }
+
+  .seta-evolucao {
+    font-size: 0.95rem;
+  }
+}
+/* Permite clicar nos cards de evolução */
+.cartao-evolucao {
+  cursor: pointer;
+}
+
+.cartao-evolucao:focus-visible {
+  outline: 2px solid #c084fc;
+  outline-offset: 4px;
+}
+
+/* Fundo escuro e desfocado do modal */
+.modal-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(5, 3, 12, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: modal-aparecer-fundo 0.2s ease;
+}
+
+/* Card de informações da evolução */
+.modal-evolucao {
+  position: relative;
+  width: min(100%, 390px);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 28px 24px 24px;
+  color: #f3e8ff;
+  text-align: center;
+  background: linear-gradient(145deg, #211832, #100d1a);
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  border-radius: 20px;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(168, 85, 247, 0.18);
+  animation: modal-aparecer-card 0.25s ease;
+}
+
+/* Botão para fechar */
+.modal-fechar {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(196, 181, 253, 0.2);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e9d5ff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-fechar:hover {
+  background: rgba(168, 85, 247, 0.25);
+}
+
+/* Imagem do Pokémon no modal */
+.modal-pokemon-imagem,
+.modal-imagem-indisponivel {
+  display: block;
+  width: 170px;
+  height: 170px;
+  margin: 0 auto 8px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 16px rgba(168, 85, 247, 0.3));
+}
+
+.modal-imagem-indisponivel {
+  display: grid;
+  place-items: center;
+  color: #a78bfa;
+  font-size: 3rem;
+}
+
+.modal-evolucao h2 {
+  margin: 8px 0 14px;
+  color: #f5f3ff;
+  font-size: 1.6rem;
+  text-transform: capitalize;
+}
+
+/* Informações dentro do modal */
+.modal-detalhes {
+  margin-top: 18px;
+  padding: 14px;
+  background: rgba(5, 3, 12, 0.35);
+  border: 1px solid rgba(167, 139, 250, 0.15);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.modal-detalhes p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0;
+  font-size: 0.85rem;
+}
+
+.modal-detalhes span {
+  color: #b9a9d0;
+  font-size: 0.75rem;
+}
+
+.modal-detalhes strong {
+  color: #f3e8ff;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-transform: capitalize;
+}
+
+/* Animações */
+@keyframes modal-aparecer-fundo {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-aparecer-card {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-evolucao {
+    padding: 24px 18px 18px;
+  }
+
+  .modal-pokemon-imagem,
+  .modal-imagem-indisponivel {
+    width: 140px;
+    height: 140px;
+  }
+}
+/* Layout do card principal e da linha de evolução */
+.pokemon-layout {
+  width: min(100% - 40px, 1400px);
+  margin: 35px auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  align-items: start;
+  gap: 30px;
+}
+
+/* O card principal ocupa a coluna esquerda */
+.pokemon-layout .cartao-pokemon {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* A linha de evolução fica na coluna direita */
+.pokemon-layout .secao-evolucoes {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+
+/* Cards de evolução organizados em coluna */
+.pokemon-layout .lista-evolucoes {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.pokemon-layout .evolucao {
+  justify-content: center;
+}
+
+.pokemon-layout .cartao-evolucao {
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+  color: inherit;
+}
+
+.pokemon-layout .cartao-evolucao h3 {
+  margin: 8px 0;
+  text-transform: capitalize;
+}
+
+/* Em telas menores, empilha os cards */
+@media (max-width: 900px) {
+  .pokemon-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .pokemon-layout .secao-evolucoes {
+    margin-top: 15px;
+  }
+
+  .pokemon-layout .lista-evolucoes {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

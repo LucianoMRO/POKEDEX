@@ -1,0 +1,22 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  color: #e8e7ff;
+  font-family: "Courier New", monospace;
+  background:
+    radial-gradient(circle at 15% 20%, #35136b 0, transparent 35%),
+    radial-gradient(circle at 85% 75%, #123d6a 0, transparent 35%),
+    linear-gradient(135deg, #050510, #101027 55%, #070b1c);
+  background-attachment: fixed;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
