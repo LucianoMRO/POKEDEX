@@ -1,75 +1,42 @@
-# React + TypeScript + Vite
+# PokéDex
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Pokédex completa feita com **React + TypeScript + Vite**, consumindo a [PokéAPI](https://pokeapi.co).
 
-Currently, two official plugins are available:
+## Funcionalidades
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Grade com todos os 1025 Pokémon, com rolagem infinita
+- Busca por nome ou número (aceita acentos e `#25`)
+- Filtros por **tipo** e **geração**, e ordenação (número / nome)
+- **Favoritos** salvos no navegador (localStorage)
+- Botão **Aleatório**
+- Página de detalhes (modal) com:
+  - arte oficial, sprites 8-bit (frente/costas), versão **shiny** e **grito**
+  - descrição, categoria, altura, peso, geração, habilidades (incluindo ocultas)
+  - estatísticas base com barras e total
+  - **fraquezas, resistências e imunidades** calculadas pelos tipos
+  - **linha de evolução** completa (inclusive ramificada) com requisitos
+  - navegação anterior/próximo (setas do teclado), `Esc` para fechar
+- Link compartilhável por Pokémon (`#/pokemon/25`) e botão voltar do navegador funcionando
+- Cache local da lista e dos tipos para carregar rápido nas próximas visitas
+- Layout responsivo e acessível (foco visível, aria, `prefers-reduced-motion`)
 
-## React Compiler
+## Como rodar
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Outros comandos: `npm run build`, `npm run preview`, `npm run lint`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Estrutura
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```
+src/
+├── api.ts            # chamadas à PokéAPI, cache e montagem dos dados
+├── constantes.ts     # tipos, cores, gerações e formatadores
+├── efetividade.ts    # cálculo de fraquezas/resistências
+├── router.ts         # rota por hash (#/pokemon/ID)
+├── hooks/            # useDados (lista, tipos, detalhe) e useFavoritos
+└── components/       # Topo, Filtros, PokemonCard, PokemonModal, ...
 ```

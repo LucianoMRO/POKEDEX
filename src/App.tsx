@@ -1,430 +1,243 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
+import { TOTAL_POKEMON } from "./api";
+import Filtros from "./components/Filtros";
+import PokemonCard from "./components/PokemonCard";
+import PokemonModal from "./components/PokemonModal";
+import Topo from "./components/Topo";
+import { geracaoDoId, normalizarBusca } from "./constantes";
+import { useLista, useTipos } from "./hooks/useDados";
+import { useFavoritos } from "./hooks/useFavoritos";
+import { abrirPokemon, fecharPokemon, usePokemonDaUrl } from "./router";
+import type { Ordem } from "./types";
 
-interface Pokemon {
-  id: number;
-  name: string;
-  height: number;
-  weight: number;
-  sprites: {
-    front_default: string | null;
-  };
-  types: { type: { name: string } }[];
-  abilities: { ability: { name: string } }[];
-  stats: { base_stat: number; stat: { name: string } }[];
-}
+const PAGINA = 48;
 
-interface PokemonOption {
-  name: string;
-  url: string;
-}
-
-interface EvolutionNode {
-  species: { name: string };
-  evolves_to: EvolutionNode[];
-}
-
-interface EvolutionPokemon {
-  name: string;
-  image: string | null;
-  types: string[];
-  height: number;
-  weight: number;
-  abilities: string[];
+function navegarNoModal(id: number) {
+  abrirPokemon(id, true);
 }
 
 function App() {
-  const [listaPokemon, setListaPokemon] = useState<PokemonOption[]>([]);
-  const [filtro, setFiltro] = useState("");
-  const [selecionado, setSelecionado] = useState("");
-  const [pokemon, setPokemon] = useState<Pokemon | null>(null);
-  const [evolucoes, setEvolucoes] = useState<EvolutionPokemon[]>([]);
-  const [evolucaoSelecionada, setEvolucaoSelecionada] =
-    useState<EvolutionPokemon | null>(null);
-  const [carregandoLista, setCarregandoLista] = useState(true);
-  const [carregandoPokemon, setCarregandoPokemon] = useState(false);
-  const [erro, setErro] = useState("");
+  const { lista, carregando, erro, recarregar } = useLista();
+  const dadosTipos = useTipos();
+  const { favoritos, alternar } = useFavoritos();
+  const idAberto = usePokemonDaUrl();
 
-  useEffect(() => {
-    async function carregarLista() {
-      try {
-        const resposta = await fetch(
-          "https://pokeapi.co/api/v2/pokemon?limit=2000"
-        );
+  const [busca, setBusca] = useState("");
+  const [tipo, setTipo] = useState("");
+  const [geracao, setGeracao] = useState(0);
+  const [ordem, setOrdem] = useState<Ordem>("numero");
+  const [soFavoritos, setSoFavoritos] = useState(false);
+  const [visiveis, setVisiveis] = useState(PAGINA);
+  const [mostrarTopo, setMostrarTopo] = useState(false);
+  const sentinela = useRef<HTMLDivElement>(null);
 
-        if (!resposta.ok) {
-          throw new Error("Não foi possível carregar a lista de Pokémon.");
-        }
+  const nomes = useMemo(() => new Map(lista.map((p) => [p.id, p.name])), [lista]);
 
-        const dados = await resposta.json();
-        setListaPokemon(dados.results);
-      } catch {
-        setErro("Erro ao carregar a lista. Verifique sua conexão.");
-      } finally {
-        setCarregandoLista(false);
-      }
-    }
+  const filtrados = useMemo(() => {
+    const termo = normalizarBusca(busca);
+    const somenteNumero = /^\d+$/.test(termo);
 
-    carregarLista();
-  }, []);
-
-  const pokemonFiltrados = listaPokemon.filter((item) => {
-    const termo = filtro.toLowerCase().trim();
-    const numero = item.url.split("/").filter(Boolean).pop();
-
-    return (
-      item.name.includes(termo) ||
-      (numero !== undefined && numero.includes(termo))
-    );
-  });
-
-  async function selecionarPokemon(nome: string) {
-    setSelecionado(nome);
-    setPokemon(null);
-    setEvolucoes([]);
-    setEvolucaoSelecionada(null);
-    setErro("");
-
-    if (!nome) return;
-
-    setCarregandoPokemon(true);
-
-    try {
-      const respostaPokemon = await fetch(
-        `https://pokeapi.co/api/v2/pokemon/${nome}`
-      );
-
-      if (!respostaPokemon.ok) {
-        throw new Error("Não foi possível carregar esse Pokémon.");
-      }
-
-      const dadosPokemon: Pokemon = await respostaPokemon.json();
-      setPokemon(dadosPokemon);
-
-      const respostaEspecie = await fetch(
-        `https://pokeapi.co/api/v2/pokemon-species/${dadosPokemon.id}`
-      );
-
-      if (!respostaEspecie.ok) {
-        throw new Error("Não foi possível carregar a espécie.");
-      }
-
-      const dadosEspecie = await respostaEspecie.json();
-      const respostaCadeia = await fetch(dadosEspecie.evolution_chain.url);
-
-      if (!respostaCadeia.ok) {
-        throw new Error("Não foi possível carregar as evoluções.");
-      }
-
-      const dadosCadeia = await respostaCadeia.json();
-      const nomes: string[] = [];
-
-      function percorrerCadeia(no: EvolutionNode) {
-        nomes.push(no.species.name);
-        no.evolves_to.forEach(percorrerCadeia);
-      }
-
-      percorrerCadeia(dadosCadeia.chain);
-
-      const resultados: EvolutionPokemon[] = await Promise.all(
-        nomes.map(async (nomeEvolucao) => {
-          const resposta = await fetch(
-            `https://pokeapi.co/api/v2/pokemon/${nomeEvolucao}`
-          );
-
-          if (!resposta.ok) {
-            return {
-              name: nomeEvolucao,
-              image: null,
-              types: [],
-              height: 0,
-              weight: 0,
-              abilities: [],
-            };
-          }
-
-          const dados: Pokemon = await resposta.json();
-
-          return {
-            name: dados.name,
-            image: dados.sprites.front_default,
-            types: dados.types.map((item) => item.type.name),
-            height: dados.height,
-            weight: dados.weight,
-            abilities: dados.abilities.map((item) => item.ability.name),
-          };
-        })
-      );
-
-      setEvolucoes(resultados);
-    } catch (error) {
-      setErro(
-        error instanceof Error
-          ? error.message
-          : "Ocorreu um erro ao buscar o Pokémon."
-      );
-    } finally {
-      setCarregandoPokemon(false);
-    }
-  }
-
-  function pesquisarPokemon(valor: string) {
-    setFiltro(valor);
-
-    const termo = valor.trim().toLowerCase();
-
-    if (!termo) {
-      setSelecionado("");
-      setPokemon(null);
-      setEvolucoes([]);
-      setEvolucaoSelecionada(null);
-      setErro("");
-      return;
-    }
-
-    const encontrado = listaPokemon.find((item) => {
-      const numero = item.url.split("/").filter(Boolean).pop();
-      return item.name === termo || numero === termo;
+    const resultado = lista.filter((p) => {
+      if (geracao && geracaoDoId(p.id)?.numero !== geracao) return false;
+      if (tipo && !dadosTipos?.porPokemon[p.id]?.includes(tipo)) return false;
+      if (soFavoritos && !favoritos.has(p.id)) return false;
+      if (!termo) return true;
+      if (somenteNumero) return String(p.id).startsWith(termo.replace(/^0+/, ""));
+      return p.name.replace(/-/g, " ").includes(termo.replace(/-/g, " "));
     });
 
-    if (encontrado && encontrado.name !== selecionado) {
-      selecionarPokemon(encontrado.name);
+    resultado.sort((a, b) => {
+      switch (ordem) {
+        case "numero-desc":
+          return b.id - a.id;
+        case "nome":
+          return a.name.localeCompare(b.name);
+        case "nome-desc":
+          return b.name.localeCompare(a.name);
+        default:
+          return a.id - b.id;
+      }
+    });
+
+    return resultado;
+  }, [lista, busca, tipo, geracao, ordem, soFavoritos, favoritos, dadosTipos]);
+
+  const mostrados = filtrados.slice(0, visiveis);
+  const temMais = visiveis < filtrados.length;
+  const temFiltros = Boolean(busca || tipo || geracao || soFavoritos);
+
+  // rolagem infinita
+  useEffect(() => {
+    const alvo = sentinela.current;
+    if (!alvo || !temMais) return;
+
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (entradas[0]?.isIntersecting) setVisiveis((v) => v + PAGINA);
+      },
+      { rootMargin: "600px" }
+    );
+
+    observador.observe(alvo);
+    return () => observador.disconnect();
+  }, [temMais, visiveis]);
+
+  // botão "voltar ao topo"
+  useEffect(() => {
+    function aoRolar() {
+      setMostrarTopo(window.scrollY > 700);
     }
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => window.removeEventListener("scroll", aoRolar);
+  }, []);
+
+  function filtrar(aplicar: () => void) {
+    aplicar();
+    setVisiveis(PAGINA);
   }
 
+  function limparFiltros() {
+    filtrar(() => {
+      setBusca("");
+      setTipo("");
+      setGeracao(0);
+      setSoFavoritos(false);
+    });
+  }
+
+  function aleatorio() {
+    if (lista.length === 0) return;
+    abrirPokemon(lista[Math.floor(Math.random() * lista.length)].id);
+  }
+
+  const abrir = useCallback((id: number) => abrirPokemon(id), []);
+  const fechar = useCallback(() => fecharPokemon(), []);
+
   return (
-    <main className="pagina">
-      <header className="cabecalho">
-        <p className="etiqueta">POKÉDEX // 8-BIT</p>
+    <>
+      <main className="pagina">
+        <Topo total={lista.length} favoritos={favoritos.size} />
 
-        <h1>
-          Poké<span>Dex</span>
-        </h1>
-
-        <p className="subtitulo">Explore o mundo Pokémon</p>
-      </header>
-
-      <section className="menu-pokemon">
-        <label htmlFor="pokemon-search">Pesquisar por nome ou número</label>
-
-        <input
-          id="pokemon-search"
-          type="text"
-          value={filtro}
-          placeholder="Ex.: pikachu ou 25"
-          onChange={(evento) => pesquisarPokemon(evento.target.value)}
+        <Filtros
+          busca={busca}
+          tipo={tipo}
+          geracao={geracao}
+          ordem={ordem}
+          soFavoritos={soFavoritos}
+          totalFavoritos={favoritos.size}
+          tiposProntos={dadosTipos !== null}
+          temFiltros={temFiltros}
+          onBusca={(v) => filtrar(() => setBusca(v))}
+          onTipo={(v) => filtrar(() => setTipo(v))}
+          onGeracao={(v) => filtrar(() => setGeracao(v))}
+          onOrdem={(v) => filtrar(() => setOrdem(v))}
+          onSoFavoritos={(v) => filtrar(() => setSoFavoritos(v))}
+          onAleatorio={aleatorio}
+          onLimpar={limparFiltros}
         />
 
-        <label htmlFor="pokemon-select">Ou escolha na lista</label>
-
-        <select
-          id="pokemon-select"
-          value={selecionado}
-          onChange={(evento) => selecionarPokemon(evento.target.value)}
-          disabled={carregandoLista}
-        >
-          <option value="">
-            {carregandoLista ? "Carregando Pokémon..." : "Selecione na lista"}
-          </option>
-
-          {pokemonFiltrados.map((item) => (
-            <option key={item.name} value={item.name}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-
-        {!carregandoLista && pokemonFiltrados.length === 0 && (
-          <p className="mensagem">Nenhum Pokémon encontrado.</p>
-        )}
-      </section>
-
-      {erro && <p className="mensagem erro">{erro}</p>}
-
-      {carregandoPokemon && (
-        <p className="mensagem">Carregando informações...</p>
-      )}
-
-      {pokemon && (
-        <div className="pokemon-layout">
-          <section className="cartao-pokemon">
-            <p className="numero">
-              Nº {String(pokemon.id).padStart(3, "0")}
-            </p>
-
-            {pokemon.sprites.front_default ? (
-              <img
-                className="pokemon-imagem"
-                src={pokemon.sprites.front_default}
-                alt={pokemon.name}
-              />
-            ) : (
-              <p>Imagem não disponível</p>
-            )}
-
-            <h2>{pokemon.name}</h2>
-
-            <div className="tipos">
-              {pokemon.types.map((item) => (
-                <span className="tipo" key={item.type.name}>
-                  {item.type.name}
-                </span>
-              ))}
-            </div>
-
-            <div className="detalhes">
-              <p>
-                Altura: <strong>{pokemon.height / 10} m</strong>
-              </p>
-
-              <p>
-                Peso: <strong>{pokemon.weight / 10} kg</strong>
-              </p>
-
-              <p>
-                Habilidades:{" "}
-                <strong>
-                  {pokemon.abilities
-                    .map((item) => item.ability.name)
-                    .join(", ")}
-                </strong>
-              </p>
-            </div>
-
-            <div className="estatisticas">
-              <h3>ESTATÍSTICAS BASE</h3>
-
-              {pokemon.stats.map((item) => (
-                <div className="stat-linha" key={item.stat.name}>
-                  <span className="stat-nome">
-                    {item.stat.name.replace("-", " ")}
-                  </span>
-
-                  <strong className="stat-valor">{item.base_stat}</strong>
-
-                  <div className="stat-barra">
-                    <div
-                      className="stat-progresso"
-                      style={{
-                        width: `${Math.min(
-                          (item.base_stat / 255) * 100,
-                          100
-                        )}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="secao-evolucoes">
-            <h2>LINHA DE EVOLUÇÃO</h2>
-
-            <div className="lista-evolucoes">
-              {evolucoes.map((evolucao, index) => (
-                <div className="evolucao" key={evolucao.name}>
-                  {index > 0 && <span className="seta-evolucao">➜</span>}
-
-                  <button
-                    className="cartao-evolucao"
-                    type="button"
-                    onClick={() => setEvolucaoSelecionada(evolucao)}
-                    aria-label={`Ver detalhes de ${evolucao.name}`}
-                  >
-                    {evolucao.image ? (
-                      <img src={evolucao.image} alt={evolucao.name} />
-                    ) : (
-                      <div className="imagem-indisponivel">?</div>
-                    )}
-
-                    <h3>{evolucao.name}</h3>
-                    <span className="etapa-evolucao">
-                      {index === 0
-                        ? "Inicial"
-                        : index === evolucoes.length - 1
-                        ? "Final"
-                        : `Estágio ${index + 1}`}
-                    </span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
-
-      {evolucaoSelecionada && (
-        <div
-          className="modal-fundo"
-          onClick={() => setEvolucaoSelecionada(null)}
-        >
-          <section
-            className="modal-evolucao"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Informações de ${evolucaoSelecionada.name}`}
-            onClick={(evento) => evento.stopPropagation()}
-          >
-            <button
-              className="modal-fechar"
-              type="button"
-              aria-label="Fechar"
-              onClick={() => setEvolucaoSelecionada(null)}
-            >
-              ×
+        {erro && (
+          <div className="estado estado-erro" role="alert">
+            <p>{erro}</p>
+            <button type="button" className="btn btn-primario" onClick={recarregar}>
+              Tentar novamente
             </button>
+          </div>
+        )}
 
-            {evolucaoSelecionada.image ? (
-              <img
-                className="modal-pokemon-imagem"
-                src={evolucaoSelecionada.image}
-                alt={evolucaoSelecionada.name}
+        {!erro && !carregando && (
+          <p className="contador" aria-live="polite">
+            Mostrando {mostrados.length} de {filtrados.length} Pokémon
+          </p>
+        )}
+
+        {carregando && (
+          <ul className="grade" aria-busy="true" aria-label="Carregando Pokémon">
+            {Array.from({ length: 12 }, (_, i) => (
+              <li className="card card-esqueleto" key={i} />
+            ))}
+          </ul>
+        )}
+
+        {!carregando && !erro && filtrados.length === 0 && (
+          <div className="estado">
+            <p className="estado-titulo">Nenhum Pokémon encontrado</p>
+            <p>
+              {soFavoritos && favoritos.size === 0
+                ? "Você ainda não favoritou nenhum Pokémon. Use o ♡ nos cartões."
+                : "Tente outro termo ou remova alguns filtros."}
+            </p>
+            <button type="button" className="btn btn-primario" onClick={limparFiltros}>
+              Limpar filtros
+            </button>
+          </div>
+        )}
+
+        {mostrados.length > 0 && (
+          <ul className="grade">
+            {mostrados.map((p) => (
+              <PokemonCard
+                key={p.id}
+                id={p.id}
+                nome={p.name}
+                tipos={dadosTipos?.porPokemon[p.id]}
+                favorito={favoritos.has(p.id)}
+                onAbrir={abrir}
+                onAlternar={alternar}
               />
-            ) : (
-              <div className="modal-imagem-indisponivel">?</div>
-            )}
+            ))}
+          </ul>
+        )}
 
-            <h2>{evolucaoSelecionada.name}</h2>
+        {temMais && (
+          <div className="mais" ref={sentinela}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setVisiveis((v) => v + PAGINA)}
+            >
+              Carregar mais
+            </button>
+          </div>
+        )}
 
-            <div className="evolucao-tipos">
-              {evolucaoSelecionada.types.map((tipo) => (
-                <span key={tipo}>{tipo}</span>
-              ))}
-            </div>
+        <footer className="rodape">
+          <p>
+            Dados da{" "}
+            <a href="https://pokeapi.co" target="_blank" rel="noreferrer">
+              PokéAPI
+            </a>{" "}
+            · {TOTAL_POKEMON} Pokémon · Pokémon e seus personagens são marcas da Nintendo,
+            Game Freak e The Pokémon Company.
+          </p>
+        </footer>
+      </main>
 
-            <div className="modal-detalhes">
-              <p>
-                <span>Altura</span>
-                <strong>
-                  {evolucaoSelecionada.height > 0
-                    ? `${evolucaoSelecionada.height / 10} m`
-                    : "—"}
-                </strong>
-              </p>
-
-              <p>
-                <span>Peso</span>
-                <strong>
-                  {evolucaoSelecionada.weight > 0
-                    ? `${evolucaoSelecionada.weight / 10} kg`
-                    : "—"}
-                </strong>
-              </p>
-
-              <p>
-                <span>Habilidades</span>
-                <strong>
-                  {evolucaoSelecionada.abilities.join(", ") || "—"}
-                </strong>
-              </p>
-            </div>
-          </section>
-        </div>
+      {mostrarTopo && (
+        <button
+          type="button"
+          className="topo-btn"
+          aria-label="Voltar ao topo"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          ↑
+        </button>
       )}
 
-      <footer>POKÉDEX DIGITAL • API: POKEAPI</footer>
-    </main>
+      {idAberto !== null && (
+        <PokemonModal
+          key="modal"
+          id={idAberto}
+          nomes={nomes}
+          tipos={dadosTipos?.tipos ?? null}
+          favorito={favoritos.has(idAberto)}
+          onFechar={fechar}
+          onNavegar={navegarNoModal}
+          onAlternarFavorito={alternar}
+        />
+      )}
+    </>
   );
 }
 
