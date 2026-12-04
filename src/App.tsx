@@ -148,6 +148,9 @@ function App() {
     <>
       <main className="pagina">
         <Topo
+          soFavoritos={soFavoritos}
+          onFavoritos={() => filtrar(() => setSoFavoritos(!soFavoritos))}
+          onAleatorio={aleatorio}
           total={lista.length}
           favoritos={favoritos.size}
           idioma={idioma}

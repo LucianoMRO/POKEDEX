@@ -225,6 +225,19 @@ export default function PokemonModal({
         )}
 
         {detalhe && (
+          <div className="modal-evo" key={`evo-${id}`}>
+            <h3 className="secao-titulo">{t("Linha de evolução")}</h3>
+            {temEvolucao(detalhe.evolucao) ? (
+              <div className="evo-rolagem">
+                <ArvoreEvolucao no={detalhe.evolucao} atualId={id} onAbrir={onNavegar} />
+              </div>
+            ) : (
+              <p className="texto-suave">{t("Este Pokémon não possui evolução.")}</p>
+            )}
+          </div>
+        )}
+
+        {detalhe && (
           <div className="modal-corpo" key={id}>
             <div className="coluna">
               <div
@@ -351,17 +364,6 @@ export default function PokemonModal({
 
               <h3 className="secao-titulo">{t("Fraquezas e resistências")}</h3>
               <Efetividade detalhe={detalhe} tipos={tipos} />
-            </div>
-
-            <div className="coluna-larga">
-              <h3 className="secao-titulo">{t("Linha de evolução")}</h3>
-              {temEvolucao(detalhe.evolucao) ? (
-                <div className="evo-rolagem">
-                  <ArvoreEvolucao no={detalhe.evolucao} atualId={id} onAbrir={onNavegar} />
-                </div>
-              ) : (
-                <p className="texto-suave">{t("Este Pokémon não possui evolução.")}</p>
-              )}
             </div>
           </div>
         )}

@@ -8,6 +8,9 @@ interface Props {
   favoritos: number;
   idioma: string;
   onIdioma: (codigo: string) => void;
+  soFavoritos?: boolean;
+  onFavoritos?: () => void;
+  onAleatorio?: () => void;
 }
 
 // Número que "sobe" até o valor final (respeita "reduzir movimento": vira instantâneo).
@@ -41,34 +44,44 @@ function estiloNumero(cor: string, indice: number): CSSProperties {
   return { "--c": cor, "--i": indice } as CSSProperties;
 }
 
-export default function Topo({ total, favoritos, idioma, onIdioma }: Props) {
+export default function Topo({ total, favoritos, idioma, onIdioma, soFavoritos, onFavoritos, onAleatorio }: Props) {
   const t = useT();
   const [infoAberta, setInfoAberta] = useState(false);
   const fecharInfo = useCallback(() => setInfoAberta(false), []);
+  const irParaBusca = () => document.querySelector(".filtros")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <header className="topo">
+    <>
+      <header className="site-header">
+        <div className="site-header-in">
+          <button type="button" className="marca" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+            <img src="/pokedex.svg" alt="" width={34} height={34} />
+            <span>Poké<b>Dex</b></span>
+          </button>
+          <nav className="site-nav" aria-label={t("Principal")}>
+            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>{t("Início")}</button>
+            <button type="button" onClick={irParaBusca}>{t("Buscar")}</button>
+            <button type="button" className={soFavoritos ? "ativo" : ""} aria-pressed={soFavoritos} onClick={() => { onFavoritos?.(); irParaBusca(); }}>
+              ♥ {t("Favoritos")} <em>{favoritos}</em>
+            </button>
+            <button type="button" onClick={onAleatorio}>{t("Aleatório")}</button>
+          </nav>
+          <div className="site-acoes">
+            <SeletorIdioma idioma={idioma} onIdioma={onIdioma} />
+            <button type="button" className="btn btn-info" aria-haspopup="dialog" onClick={() => setInfoAberta(true)}>
+              <span className="btn-info-i" aria-hidden="true">i</span>
+              {t("Info")}
+            </button>
+          </div>
+        </div>
+      </header>
+      <section className="topo">
       <div className="topo-fundo" aria-hidden="true">
         <i className="topo-faisca" />
         <i className="topo-faisca" />
         <i className="topo-faisca" />
         <i className="topo-faisca" />
         <i className="topo-faisca" />
-      </div>
-
-      <div className="topo-barra">
-        <SeletorIdioma idioma={idioma} onIdioma={onIdioma} />
-        <button
-          type="button"
-          className="btn btn-info"
-          aria-haspopup="dialog"
-          onClick={() => setInfoAberta(true)}
-        >
-          <span className="btn-info-i" aria-hidden="true">
-            i
-          </span>
-          {t("Info")}
-        </button>
       </div>
       {infoAberta && <Creditos onFechar={fecharInfo} />}
 
@@ -118,6 +131,7 @@ export default function Topo({ total, favoritos, idioma, onIdioma }: Props) {
           <span>{t("Favoritos")}</span>
         </li>
       </ul>
-    </header>
+      </section>
+    </>
   );
 }
