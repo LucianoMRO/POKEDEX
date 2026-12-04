@@ -21,15 +21,6 @@ Pokédex completa feita com **React + TypeScript + Vite**, consumindo a [PokéAP
 - Cache local da lista e dos tipos para carregar rápido nas próximas visitas
 - Layout responsivo e acessível (foco visível, aria, `prefers-reduced-motion`)
 
-## Como rodar
-
-```bash
-npm install
-npm run dev
-```
-
-Outros comandos: `npm run build`, `npm run preview`, `npm run lint`.
-
 ## Estrutura
 
 ```
@@ -41,6 +32,5 @@ src/
 ├── hooks/            # useDados (lista, tipos, detalhe) e useFavoritos
 └── components/       # Topo, Filtros, PokemonCard, PokemonModal, ...
 ```
-=======
 
->>>>>>> 59b4367c9943d97e0e0c9041ea027afa68c19371
+
