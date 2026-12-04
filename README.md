@@ -1,7 +1,7 @@
-<<<<<<< HEAD
+
 # PokéDex
 
-Pokédex completa feita com **React + TypeScript + Vite**, consumindo a [PokéAPI](https://pokeapi.co).
+Pokédex feita com **React + TypeScript + Vite**, consumindo a [PokéAPI](https://pokeapi.co).
 
 ## Funcionalidades
 
