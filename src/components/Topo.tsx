@@ -30,7 +30,7 @@ export default function Topo({ total, favoritos, idioma, onIdioma }: Props) {
       </div>
       {infoAberta && <Creditos onFechar={fecharInfo} />}
       <img className="topo-logo" src="/pokedex.svg" alt="" width={64} height={64} />
-      <p className="topo-etiqueta">POKÉDEX // NACIONAL</p>
+      <p className="topo-etiqueta">POKÉDEX // FANMADE</p>
       <h1>
         Poké<span>Dex</span>
       </h1>
