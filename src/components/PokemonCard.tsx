@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { imagens } from "../api";
 import { estiloTipos, formatarNome, formatarNumero } from "../constantes";
 import { useT } from "../i18n";
@@ -7,6 +7,7 @@ import TipoBadge from "./TipoBadge";
 
 interface Props {
   id: number;
+  indice: number;
   nome: string;
   tipos: string[] | undefined;
   favorito: boolean;
@@ -14,12 +15,75 @@ interface Props {
   onAlternar: (id: number) => void;
 }
 
-function PokemonCard({ id, nome, tipos, favorito, onAbrir, onAlternar }: Props) {
+const VARIAVEIS_MOUSE = ["--mx", "--my", "--px", "--py", "--rx", "--ry"];
+const INCLINACAO = 14; // graus máximos de inclinação 3D
+
+function PokemonCard({ id, indice, nome, tipos, favorito, onAbrir, onAlternar }: Props) {
   const t = useT();
   const nomeFormatado = formatarNome(nome);
+  const ref = useRef<HTMLLIElement>(null);
+  const quadro = useRef<number | null>(null);
+  const ponto = useRef({ x: 0, y: 0 });
+  const [ativo, setAtivo] = useState(false); // faíscas só existem enquanto o mouse está em cima
+
+  useEffect(
+    () => () => {
+      if (quadro.current !== null) cancelAnimationFrame(quadro.current);
+    },
+    []
+  );
+
+  // Segue o mouse: inclinação 3D, brilho e paralaxe (no máximo 1 atualização por quadro, sem re-render).
+  function aplicar() {
+    quadro.current = null;
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (ponto.current.x - r.left) / r.width;
+    const y = (ponto.current.y - r.top) / r.height;
+    el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty("--px", ((x - 0.5) * 2).toFixed(3));
+    el.style.setProperty("--py", ((y - 0.5) * 2).toFixed(3));
+    el.style.setProperty("--rx", `${((0.5 - y) * INCLINACAO).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${((x - 0.5) * INCLINACAO).toFixed(2)}deg`);
+  }
+
+  function entrar(e: PointerEvent<HTMLLIElement>) {
+    if (e.pointerType === "mouse") setAtivo(true);
+  }
+
+  function mover(e: PointerEvent<HTMLLIElement>) {
+    if (e.pointerType !== "mouse") return;
+    ponto.current = { x: e.clientX, y: e.clientY };
+    if (quadro.current === null) quadro.current = requestAnimationFrame(aplicar);
+  }
+
+  function sair() {
+    if (quadro.current !== null) {
+      cancelAnimationFrame(quadro.current);
+      quadro.current = null;
+    }
+    setAtivo(false);
+    const el = ref.current;
+    if (!el) return;
+    VARIAVEIS_MOUSE.forEach((v) => el.style.removeProperty(v));
+  }
+
+  const estilo = {
+    ...estiloTipos(tipos),
+    "--atraso": `${(indice % 12) * 45}ms`,
+  } as CSSProperties;
 
   return (
-    <li className="card" style={estiloTipos(tipos)}>
+    <li
+      ref={ref}
+      className="card"
+      style={estilo}
+      onPointerEnter={entrar}
+      onPointerMove={mover}
+      onPointerLeave={sair}
+    >
       <button
         type="button"
         className="card-abrir"
@@ -51,6 +115,16 @@ function PokemonCard({ id, nome, tipos, favorito, onAbrir, onAlternar }: Props) 
       >
         {favorito ? "♥" : "♡"}
       </button>
+
+      {ativo && (
+        <>
+          <i className="faisca" aria-hidden="true" />
+          <i className="faisca" aria-hidden="true" />
+          <i className="faisca" aria-hidden="true" />
+          <i className="faisca" aria-hidden="true" />
+          <i className="faisca" aria-hidden="true" />
+        </>
+      )}
     </li>
   );
 }

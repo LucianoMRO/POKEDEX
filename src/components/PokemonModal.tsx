@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { imagens, precarregarDetalhe, TOTAL_POKEMON } from "../api";
 import {
   estiloTipos,
@@ -85,9 +85,9 @@ export default function PokemonModal({
   const { detalhe, erro, carregando, tentarNovamente } = useDetalhe(id);
   const textos = useTextos(detalhe, idioma);
   const t = useT();
-  const [modo, setModo] = useState<"arte" | "sprite">("arte");
   const [shiny, setShiny] = useState(false);
   const painelRef = useRef<HTMLElement>(null);
+  const palcoRef = useRef<HTMLDivElement>(null);
 
   const anterior = id > 1 ? id - 1 : null;
   const proximo = id < TOTAL_POKEMON ? id + 1 : null;
@@ -138,6 +138,26 @@ export default function PokemonModal({
   const unidade = (valor: number) => (valor / 10).toLocaleString(idioma);
   const totalStats = detalhe?.stats.reduce((soma, s) => soma + s.value, 0) ?? 0;
 
+  // Paralaxe e brilho do palco seguindo o mouse (sem re-render).
+  function moverPalco(e: PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "mouse") return;
+    const el = palcoRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty("--px", ((x - 0.5) * 2).toFixed(3));
+    el.style.setProperty("--py", ((y - 0.5) * 2).toFixed(3));
+  }
+
+  function sairPalco() {
+    const el = palcoRef.current;
+    if (!el) return;
+    ["--mx", "--my", "--px", "--py"].forEach((v) => el.style.removeProperty(v));
+  }
+
   return (
     <div className="modal-fundo" onClick={onFechar}>
       <section
@@ -151,7 +171,7 @@ export default function PokemonModal({
         onClick={(e) => e.stopPropagation()}
       >
         <header className="modal-topo">
-          <div>
+          <div key={id}>
             <p className="modal-numero">{formatarNumero(id)}</p>
             <h2 id="modal-titulo">{nomeAtual || t("Carregando...")}</h2>
             {textos.categoria && detalhe && <p className="modal-categoria">{textos.categoria}</p>}
@@ -178,7 +198,7 @@ export default function PokemonModal({
             >
               {favorito ? "♥" : "♡"}
             </button>
-            <button type="button" className="icone-btn" aria-label={t("Fechar")} onClick={onFechar}>
+            <button type="button" className="icone-btn icone-fechar" aria-label={t("Fechar")} onClick={onFechar}>
               ×
             </button>
           </div>
@@ -205,57 +225,36 @@ export default function PokemonModal({
         )}
 
         {detalhe && (
-          <div className="modal-corpo">
+          <div className="modal-corpo" key={id}>
             <div className="coluna">
-              <div className="palco">
-                {modo === "arte" ? (
-                  <Imagem
-                    className="palco-arte"
-                    src={imagens.arte(id, shiny)}
-                    alt={
-                      shiny
-                        ? t("Arte oficial de {0} (shiny)", nomeAtual)
-                        : t("Arte oficial de {0}", nomeAtual)
-                    }
-                  />
-                ) : (
-                  <div className="palco-sprites">
-                    <Imagem
-                      pixel
-                      className="palco-sprite"
-                      src={imagens.frente(id, shiny)}
-                      alt={t("Sprite frontal de {0}", nomeAtual)}
-                    />
-                    <Imagem
-                      pixel
-                      className="palco-sprite"
-                      src={imagens.costas(id, shiny)}
-                      alt={t("Sprite traseiro de {0}", nomeAtual)}
-                    />
-                  </div>
-                )}
+              <div
+                ref={palcoRef}
+                className={`palco ${shiny ? "shiny" : ""}`}
+                onPointerMove={moverPalco}
+                onPointerLeave={sairPalco}
+              >
+                <div className="palco-fx" aria-hidden="true">
+                  <span className="palco-anel" />
+                  <span className="palco-anel dois" />
+                  <i className="faisca" />
+                  <i className="faisca" />
+                  <i className="faisca" />
+                  <i className="faisca" />
+                  <i className="faisca" />
+                </div>
+                <Imagem
+                  key={`${id}-${shiny}`}
+                  className="palco-arte"
+                  src={imagens.arte(id, shiny)}
+                  alt={
+                    shiny
+                      ? t("Arte oficial de {0} (shiny)", nomeAtual)
+                      : t("Arte oficial de {0}", nomeAtual)
+                  }
+                />
               </div>
 
               <div className="controles">
-                <div className="segmentado" role="group" aria-label={t("Tipo de imagem")}>
-                  <button
-                    type="button"
-                    aria-pressed={modo === "arte"}
-                    className={modo === "arte" ? "ativo" : ""}
-                    onClick={() => setModo("arte")}
-                  >
-                    {t("Arte oficial")}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={modo === "sprite"}
-                    className={modo === "sprite" ? "ativo" : ""}
-                    onClick={() => setModo("sprite")}
-                  >
-                    {t("Sprite 8-bit")}
-                  </button>
-                </div>
-
                 <button
                   type="button"
                   className={`btn ${shiny ? "btn-ativo" : ""}`}

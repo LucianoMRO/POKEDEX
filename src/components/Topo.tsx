@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useT } from "../i18n";
 import Creditos from "./Creditos";
 import SeletorIdioma from "./SeletorIdioma";
@@ -10,6 +10,37 @@ interface Props {
   onIdioma: (codigo: string) => void;
 }
 
+// Número que "sobe" até o valor final (respeita "reduzir movimento": vira instantâneo).
+function Contador({ valor }: { valor: number }) {
+  const [exibido, setExibido] = useState(0);
+  const atual = useRef(0);
+
+  useEffect(() => {
+    const inicio = atual.current;
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duracao = reduzido ? 1 : 900;
+    const t0 = performance.now();
+    let quadro = 0;
+
+    const passo = (agora: number) => {
+      const p = Math.min((agora - t0) / duracao, 1);
+      const suave = 1 - Math.pow(1 - p, 3);
+      atual.current = Math.round(inicio + (valor - inicio) * suave);
+      setExibido(atual.current);
+      if (p < 1) quadro = requestAnimationFrame(passo);
+    };
+
+    quadro = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(quadro);
+  }, [valor]);
+
+  return <>{exibido}</>;
+}
+
+function estiloNumero(cor: string, indice: number): CSSProperties {
+  return { "--c": cor, "--i": indice } as CSSProperties;
+}
+
 export default function Topo({ total, favoritos, idioma, onIdioma }: Props) {
   const t = useT();
   const [infoAberta, setInfoAberta] = useState(false);
@@ -17,42 +48,73 @@ export default function Topo({ total, favoritos, idioma, onIdioma }: Props) {
 
   return (
     <header className="topo">
+      <div className="topo-fundo" aria-hidden="true">
+        <i className="topo-faisca" />
+        <i className="topo-faisca" />
+        <i className="topo-faisca" />
+        <i className="topo-faisca" />
+        <i className="topo-faisca" />
+      </div>
+
       <div className="topo-barra">
         <SeletorIdioma idioma={idioma} onIdioma={onIdioma} />
         <button
           type="button"
-          className="btn"
+          className="btn btn-info"
           aria-haspopup="dialog"
           onClick={() => setInfoAberta(true)}
         >
-          ℹ {t("Info")}
+          <span className="btn-info-i" aria-hidden="true">
+            i
+          </span>
+          {t("Info")}
         </button>
       </div>
       {infoAberta && <Creditos onFechar={fecharInfo} />}
-      <img className="topo-logo" src="/pokedex.svg" alt="" width={64} height={64} />
-      <p className="topo-etiqueta">POKÉDEX // FANMADE</p>
+
+      <div className="topo-logo-caixa">
+        <span className="topo-logo-anel" aria-hidden="true" />
+        <img className="topo-logo" src="/pokedex.svg" alt="" width={88} height={88} />
+        <span className="topo-logo-sombra" aria-hidden="true" />
+      </div>
+
+      <p className="topo-etiqueta">
+        <span className="topo-etiqueta-pilula">
+          <i className="led" aria-hidden="true" />
+          POKÉDEX // FANMADE
+        </span>
+      </p>
+
       <h1>
-        Poké<span>Dex</span>
+        <span className="t-poke">Poké</span>
+        <span className="t-dex">Dex</span>
       </h1>
+
       <p className="topo-subtitulo">
         {t("Explore todos os Pokémon, veja estatísticas, fraquezas e linhas de evolução.")}
       </p>
 
       <ul className="topo-numeros" aria-label={t("Resumo")}>
-        <li>
-          <strong>{total || "—"}</strong>
+        <li style={estiloNumero("#22d3ee", 0)}>
+          <strong>{total ? <Contador valor={total} /> : "—"}</strong>
           <span>{t("Pokémon")}</span>
         </li>
-        <li>
-          <strong>9</strong>
+        <li style={estiloNumero("#a78bfa", 1)}>
+          <strong>
+            <Contador valor={9} />
+          </strong>
           <span>{t("Gerações")}</span>
         </li>
-        <li>
-          <strong>18</strong>
+        <li style={estiloNumero("#f472b6", 2)}>
+          <strong>
+            <Contador valor={18} />
+          </strong>
           <span>{t("Tipos")}</span>
         </li>
-        <li>
-          <strong>{favoritos}</strong>
+        <li style={estiloNumero("#fb7185", 3)}>
+          <strong>
+            <Contador valor={favoritos} />
+          </strong>
           <span>{t("Favoritos")}</span>
         </li>
       </ul>

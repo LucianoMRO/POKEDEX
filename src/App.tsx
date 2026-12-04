@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 import { TOTAL_POKEMON } from "./api";
 import Filtros from "./components/Filtros";
@@ -24,6 +24,8 @@ function porTela(): number {
   return colunas * linhas;
 }
 
+const LOTE = 48; // cards montados por quadro ao carregar todos
+
 function navegarNoModal(id: number) {
   abrirPokemon(id, true);
 }
@@ -44,6 +46,8 @@ function App() {
   const [tela] = useState(porTela);
   const [visiveis, setVisiveis] = useState(tela);
   const [mostrarTopo, setMostrarTopo] = useState(false);
+  const [carregandoTodos, setCarregandoTodos] = useState(false);
+  const quadroCarga = useRef<number | null>(null);
 
   const nomes = useMemo(() => new Map(lista.map((p) => [p.id, p.name])), [lista]);
 
@@ -89,7 +93,36 @@ function App() {
     return () => window.removeEventListener("scroll", aoRolar);
   }, []);
 
+  const pararCarga = useCallback(() => {
+    if (quadroCarga.current !== null) cancelAnimationFrame(quadroCarga.current);
+    quadroCarga.current = null;
+    setCarregandoTodos(false);
+  }, []);
+
+  useEffect(() => pararCarga, [pararCarga]);
+
+  // Monta os Pokémon em lotes por quadro, em vez de milhares de cards de uma vez (evita travar).
+  function carregarTodos() {
+    pararCarga();
+    const total = filtrados.length;
+    let atual = visiveis;
+    setCarregandoTodos(true);
+
+    const passo = () => {
+      atual = Math.min(atual + LOTE, total);
+      setVisiveis(atual);
+      if (atual < total) {
+        quadroCarga.current = requestAnimationFrame(passo);
+      } else {
+        quadroCarga.current = null;
+        setCarregandoTodos(false);
+      }
+    };
+    quadroCarga.current = requestAnimationFrame(passo);
+  }
+
   function filtrar(aplicar: () => void) {
+    pararCarga();
     aplicar();
     setVisiveis(tela);
   }
@@ -183,9 +216,10 @@ function App() {
 
         {mostrados.length > 0 && (
           <ul className="grade">
-            {mostrados.map((p) => (
+            {mostrados.map((p, i) => (
               <PokemonCard
                 key={p.id}
+                indice={i}
                 id={p.id}
                 nome={p.name}
                 tipos={dadosTipos?.porPokemon[p.id]}
@@ -202,7 +236,8 @@ function App() {
             <button
               type="button"
               className="btn btn-primario"
-              onClick={() => setVisiveis(Infinity)}
+              disabled={carregandoTodos}
+              onClick={carregarTodos}
             >
               {t("Carregar todos os Pokémon")}
             </button>
