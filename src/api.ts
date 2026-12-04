@@ -239,6 +239,17 @@ export async function carregarDetalhe(id: number): Promise<Detalhe> {
   const descricao = escolherTexto(especie.flavor_text_entries, idiomas);
   const categoria = escolherTexto(especie.genera, idiomas);
 
+  const textos: Record<string, { descricao: string; categoria: string }> = {};
+  for (const e of especie.flavor_text_entries) {
+    (textos[e.language.name] ??= { descricao: "", categoria: "" }).descricao = e.flavor_text
+      .replace(/[\n\f\r]+/g, " ")
+      .replace(/\u00ad/g, "")
+      .trim();
+  }
+  for (const g of especie.genera) {
+    (textos[g.language.name] ??= { descricao: "", categoria: "" }).categoria = g.genus;
+  }
+
   const detalhe: Detalhe = {
     id: pokemon.id,
     name: pokemon.name,
@@ -262,6 +273,7 @@ export async function carregarDetalhe(id: number): Promise<Detalhe> {
       : "Sem descrição disponível.",
     descricaoEmIngles: descricao?.idioma === "en",
     categoria: categoria?.item.genus ?? "",
+    textos,
     lendario: especie.is_legendary,
     mitico: especie.is_mythical,
     bebe: especie.is_baby,

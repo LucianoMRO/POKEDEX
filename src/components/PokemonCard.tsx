@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { imagens } from "../api";
 import { estiloTipos, formatarNome, formatarNumero } from "../constantes";
+import { useT } from "../i18n";
 import Imagem from "./Imagem";
 import TipoBadge from "./TipoBadge";
 
@@ -14,6 +15,7 @@ interface Props {
 }
 
 function PokemonCard({ id, nome, tipos, favorito, onAbrir, onAlternar }: Props) {
+  const t = useT();
   const nomeFormatado = formatarNome(nome);
 
   return (
@@ -22,7 +24,7 @@ function PokemonCard({ id, nome, tipos, favorito, onAbrir, onAlternar }: Props) 
         type="button"
         className="card-abrir"
         onClick={() => onAbrir(id)}
-        aria-label={`Ver detalhes de ${nomeFormatado}, ${formatarNumero(id)}`}
+        aria-label={t("Ver detalhes de {0}, {1}", nomeFormatado, formatarNumero(id))}
       >
         <span className="card-numero">{formatarNumero(id)}</span>
         <Imagem className="card-imagem" src={imagens.arte(id)} alt="" />
@@ -42,8 +44,8 @@ function PokemonCard({ id, nome, tipos, favorito, onAbrir, onAlternar }: Props) 
         aria-pressed={favorito}
         aria-label={
           favorito
-            ? `Remover ${nomeFormatado} dos favoritos`
-            : `Adicionar ${nomeFormatado} aos favoritos`
+            ? t("Remover {0} dos favoritos", nomeFormatado)
+            : t("Adicionar {0} aos favoritos", nomeFormatado)
         }
         onClick={() => onAlternar(id)}
       >

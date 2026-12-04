@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 import { TOTAL_POKEMON } from "./api";
+import Creditos from "./components/Creditos";
 import Filtros from "./components/Filtros";
 import PokemonCard from "./components/PokemonCard";
 import PokemonModal from "./components/PokemonModal";
@@ -8,6 +9,7 @@ import Topo from "./components/Topo";
 import { geracaoDoId, normalizarBusca } from "./constantes";
 import { useLista, useTipos } from "./hooks/useDados";
 import { useFavoritos } from "./hooks/useFavoritos";
+import { useIdioma, useT } from "./i18n";
 import { abrirPokemon, fecharPokemon, usePokemonDaUrl } from "./router";
 import type { Ordem } from "./types";
 
@@ -23,6 +25,8 @@ function App() {
   const { favoritos, alternar } = useFavoritos();
   const idAberto = usePokemonDaUrl();
 
+  const [idioma, trocarIdioma] = useIdioma();
+  const t = useT();
   const [busca, setBusca] = useState("");
   const [tipo, setTipo] = useState("");
   const [geracao, setGeracao] = useState(0);
@@ -117,7 +121,12 @@ function App() {
   return (
     <>
       <main className="pagina">
-        <Topo total={lista.length} favoritos={favoritos.size} />
+        <Topo
+          total={lista.length}
+          favoritos={favoritos.size}
+          idioma={idioma}
+          onIdioma={trocarIdioma}
+        />
 
         <Filtros
           busca={busca}
@@ -139,37 +148,42 @@ function App() {
 
         {erro && (
           <div className="estado estado-erro" role="alert">
-            <p>{erro}</p>
+            <p>{t(erro)}</p>
             <button type="button" className="btn btn-primario" onClick={recarregar}>
-              Tentar novamente
+              {t("Tentar novamente")}
             </button>
           </div>
         )}
 
         {!erro && !carregando && (
           <p className="contador" aria-live="polite">
-            Mostrando {mostrados.length} de {filtrados.length} Pokémon
+            {t("Mostrando {0} de {1} Pokémon", mostrados.length, filtrados.length)}
           </p>
         )}
 
         {carregando && (
-          <ul className="grade" aria-busy="true" aria-label="Carregando Pokémon">
-            {Array.from({ length: 12 }, (_, i) => (
-              <li className="card card-esqueleto" key={i} />
-            ))}
-          </ul>
+          <>
+            <p className="contador contador-carregando" role="status">
+              {t("Carregando Pokémon...")}
+            </p>
+            <ul className="grade" aria-busy="true" aria-label={t("Carregando Pokémon")}>
+              {Array.from({ length: 12 }, (_, i) => (
+                <li className="card card-esqueleto" key={i} />
+              ))}
+            </ul>
+          </>
         )}
 
         {!carregando && !erro && filtrados.length === 0 && (
           <div className="estado">
-            <p className="estado-titulo">Nenhum Pokémon encontrado</p>
+            <p className="estado-titulo">{t("Nenhum Pokémon encontrado")}</p>
             <p>
               {soFavoritos && favoritos.size === 0
-                ? "Você ainda não favoritou nenhum Pokémon. Use o ♡ nos cartões."
-                : "Tente outro termo ou remova alguns filtros."}
+                ? t("Você ainda não favoritou nenhum Pokémon. Use o ♡ nos cartões.")
+                : t("Tente outro termo ou remova alguns filtros.")}
             </p>
             <button type="button" className="btn btn-primario" onClick={limparFiltros}>
-              Limpar filtros
+              {t("Limpar filtros")}
             </button>
           </div>
         )}
@@ -197,19 +211,23 @@ function App() {
               className="btn"
               onClick={() => setVisiveis((v) => v + PAGINA)}
             >
-              Carregar mais
+              {t("Carregar mais")}
             </button>
           </div>
         )}
 
+        <Creditos />
+
         <footer className="rodape">
           <p>
-            Dados da{" "}
+            {t("Dados da")}{" "}
             <a href="https://pokeapi.co" target="_blank" rel="noreferrer">
               PokéAPI
             </a>{" "}
-            · {TOTAL_POKEMON} Pokémon · Pokémon e seus personagens são marcas da Nintendo,
-            Game Freak e The Pokémon Company.
+            {t(
+              "· {0} Pokémon · Pokémon e seus personagens são marcas da Nintendo, Game Freak e The Pokémon Company.",
+              TOTAL_POKEMON
+            )}
           </p>
         </footer>
       </main>
@@ -218,7 +236,7 @@ function App() {
         <button
           type="button"
           className="topo-btn"
-          aria-label="Voltar ao topo"
+          aria-label={t("Voltar ao topo")}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
           ↑
@@ -232,6 +250,7 @@ function App() {
           nomes={nomes}
           tipos={dadosTipos?.tipos ?? null}
           favorito={favoritos.has(idAberto)}
+          idioma={idioma}
           onFechar={fechar}
           onNavegar={navegarNoModal}
           onAlternarFavorito={alternar}

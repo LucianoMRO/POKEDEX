@@ -22,6 +22,11 @@ export interface NoEvolucao {
   filhos: NoEvolucao[];
 }
 
+export interface TextosIdioma {
+  descricao: string;
+  categoria: string;
+}
+
 export interface Detalhe {
   id: number;
   name: string;
@@ -36,6 +41,7 @@ export interface Detalhe {
   descricao: string;
   descricaoEmIngles: boolean;
   categoria: string;
+  textos: Record<string, TextosIdioma>;
   lendario: boolean;
   mitico: boolean;
   bebe: boolean;

@@ -992,3 +992,76 @@
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
+
+/* ---------- formulário de busca (campo + botão) ---------- */
+.busca-form {
+  display: flex;
+  flex: 1 1 340px;
+  gap: 8px;
+}
+
+.busca-form .campo-busca {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.btn-buscar {
+  height: 44px;
+  flex: 0 0 auto;
+}
+
+.contador-carregando {
+  font-weight: 600;
+}
+
+/* ========== Seletor de idioma ========== */
+.seletor-idioma {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: var(--texto-2);
+  text-align: left;
+}
+
+.seletor-idioma select {
+  max-width: 320px;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: #111836;
+  color: inherit;
+  font: inherit;
+}
+
+/* ========== Créditos ========== */
+.creditos {
+  margin-top: 48px;
+  padding: 22px 24px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: #111836aa;
+  text-align: center;
+}
+
+.creditos h2 {
+  margin-bottom: 10px;
+  font-family: var(--fonte-pixel);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ciano);
+}
+
+.creditos p {
+  max-width: 720px;
+  margin: 8px auto 0;
+  color: var(--texto-2);
+  font-size: 14px;
+}
+
+.creditos a {
+  color: var(--ciano);
+}

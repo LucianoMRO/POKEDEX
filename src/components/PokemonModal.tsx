@@ -9,6 +9,8 @@ import {
 } from "../constantes";
 import { calcularEfetividade } from "../efetividade";
 import { useDetalhe } from "../hooks/useDados";
+import { useTextos } from "../hooks/useTextos";
+import { useT } from "../i18n";
 import type { Detalhe, NoEvolucao, TipoInfo } from "../types";
 import ArvoreEvolucao from "./ArvoreEvolucao";
 import Imagem from "./Imagem";
@@ -19,6 +21,7 @@ interface Props {
   nomes: Map<number, string>;
   tipos: TipoInfo[] | null;
   favorito: boolean;
+  idioma: string;
   onFechar: () => void;
   onNavegar: (id: number) => void;
   onAlternarFavorito: (id: number) => void;
@@ -35,19 +38,20 @@ function temEvolucao(no: NoEvolucao): boolean {
 }
 
 function Efetividade({ detalhe, tipos }: { detalhe: Detalhe; tipos: TipoInfo[] | null }) {
+  const t = useT();
   const ef = useMemo(
     () => (tipos ? calcularEfetividade(detalhe.types, tipos) : null),
     [detalhe.types, tipos]
   );
 
-  if (!ef) return <p className="texto-suave">Carregando tabela de tipos...</p>;
+  if (!ef) return <p className="texto-suave">{t("Carregando tabela de tipos...")}</p>;
 
   const grupos: { rotulo: string; classe: string; itens: string[] }[] = [
-    { rotulo: "Fraco ×4", classe: "x4", itens: ef.x4 },
-    { rotulo: "Fraco ×2", classe: "x2", itens: ef.x2 },
-    { rotulo: "Resiste ×½", classe: "x05", itens: ef.x05 },
-    { rotulo: "Resiste ×¼", classe: "x025", itens: ef.x025 },
-    { rotulo: "Imune ×0", classe: "x0", itens: ef.x0 },
+    { rotulo: t("Fraco ×4"), classe: "x4", itens: ef.x4 },
+    { rotulo: t("Fraco ×2"), classe: "x2", itens: ef.x2 },
+    { rotulo: t("Resiste ×½"), classe: "x05", itens: ef.x05 },
+    { rotulo: t("Resiste ×¼"), classe: "x025", itens: ef.x025 },
+    { rotulo: t("Imune ×0"), classe: "x0", itens: ef.x0 },
   ];
 
   return (
@@ -73,11 +77,14 @@ export default function PokemonModal({
   nomes,
   tipos,
   favorito,
+  idioma,
   onFechar,
   onNavegar,
   onAlternarFavorito,
 }: Props) {
   const { detalhe, erro, carregando, tentarNovamente } = useDetalhe(id);
+  const textos = useTextos(detalhe, idioma);
+  const t = useT();
   const [modo, setModo] = useState<"arte" | "sprite">("arte");
   const [shiny, setShiny] = useState(false);
   const painelRef = useRef<HTMLElement>(null);
@@ -128,7 +135,7 @@ export default function PokemonModal({
   }, [detalhe, anterior, proximo]);
 
   const geracao = geracaoDoId(id);
-  const unidade = (valor: number) => (valor / 10).toLocaleString("pt-BR");
+  const unidade = (valor: number) => (valor / 10).toLocaleString(idioma);
   const totalStats = detalhe?.stats.reduce((soma, s) => soma + s.value, 0) ?? 0;
 
   return (
@@ -146,17 +153,17 @@ export default function PokemonModal({
         <header className="modal-topo">
           <div>
             <p className="modal-numero">{formatarNumero(id)}</p>
-            <h2 id="modal-titulo">{nomeAtual || "Carregando..."}</h2>
-            {detalhe?.categoria && <p className="modal-categoria">{detalhe.categoria}</p>}
+            <h2 id="modal-titulo">{nomeAtual || t("Carregando...")}</h2>
+            {textos.categoria && detalhe && <p className="modal-categoria">{textos.categoria}</p>}
 
             {detalhe && (
               <div className="modal-tags">
                 {detalhe.types.map((t) => (
                   <TipoBadge key={t} tipo={t} />
                 ))}
-                {detalhe.lendario && <span className="selo">Lendário</span>}
-                {detalhe.mitico && <span className="selo">Mítico</span>}
-                {detalhe.bebe && <span className="selo">Bebê</span>}
+                {detalhe.lendario && <span className="selo">{t("Lendário")}</span>}
+                {detalhe.mitico && <span className="selo">{t("Mítico")}</span>}
+                {detalhe.bebe && <span className="selo">{t("Bebê")}</span>}
               </div>
             )}
           </div>
@@ -166,12 +173,12 @@ export default function PokemonModal({
               type="button"
               className={`icone-btn ${favorito ? "ativo" : ""}`}
               aria-pressed={favorito}
-              aria-label={favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              aria-label={favorito ? t("Remover dos favoritos") : t("Adicionar aos favoritos")}
               onClick={() => onAlternarFavorito(id)}
             >
               {favorito ? "♥" : "♡"}
             </button>
-            <button type="button" className="icone-btn" aria-label="Fechar" onClick={onFechar}>
+            <button type="button" className="icone-btn" aria-label={t("Fechar")} onClick={onFechar}>
               ×
             </button>
           </div>
@@ -179,9 +186,9 @@ export default function PokemonModal({
 
         {erro && (
           <div className="modal-estado">
-            <p>{erro}</p>
+            <p>{t(erro)}</p>
             <button type="button" className="btn btn-primario" onClick={tentarNovamente}>
-              Tentar novamente
+              {t("Tentar novamente")}
             </button>
           </div>
         )}
@@ -205,7 +212,11 @@ export default function PokemonModal({
                   <Imagem
                     className="palco-arte"
                     src={imagens.arte(id, shiny)}
-                    alt={`Arte oficial de ${nomeAtual}${shiny ? " (shiny)" : ""}`}
+                    alt={
+                      shiny
+                        ? t("Arte oficial de {0} (shiny)", nomeAtual)
+                        : t("Arte oficial de {0}", nomeAtual)
+                    }
                   />
                 ) : (
                   <div className="palco-sprites">
@@ -213,27 +224,27 @@ export default function PokemonModal({
                       pixel
                       className="palco-sprite"
                       src={imagens.frente(id, shiny)}
-                      alt={`Sprite frontal de ${nomeAtual}`}
+                      alt={t("Sprite frontal de {0}", nomeAtual)}
                     />
                     <Imagem
                       pixel
                       className="palco-sprite"
                       src={imagens.costas(id, shiny)}
-                      alt={`Sprite traseiro de ${nomeAtual}`}
+                      alt={t("Sprite traseiro de {0}", nomeAtual)}
                     />
                   </div>
                 )}
               </div>
 
               <div className="controles">
-                <div className="segmentado" role="group" aria-label="Tipo de imagem">
+                <div className="segmentado" role="group" aria-label={t("Tipo de imagem")}>
                   <button
                     type="button"
                     aria-pressed={modo === "arte"}
                     className={modo === "arte" ? "ativo" : ""}
                     onClick={() => setModo("arte")}
                   >
-                    Arte oficial
+                    {t("Arte oficial")}
                   </button>
                   <button
                     type="button"
@@ -241,7 +252,7 @@ export default function PokemonModal({
                     className={modo === "sprite" ? "ativo" : ""}
                     onClick={() => setModo("sprite")}
                   >
-                    Sprite 8-bit
+                    {t("Sprite 8-bit")}
                   </button>
                 </div>
 
@@ -251,7 +262,7 @@ export default function PokemonModal({
                   aria-pressed={shiny}
                   onClick={() => setShiny(!shiny)}
                 >
-                  ✦ Shiny
+                  ✦ {t("Shiny")}
                 </button>
 
                 {detalhe.grito && (
@@ -260,59 +271,67 @@ export default function PokemonModal({
                     className="btn"
                     onClick={() => tocarGrito(detalhe.grito as string)}
                   >
-                    ♪ Grito
+                    ♪ {t("Grito")}
                   </button>
                 )}
               </div>
 
-              <p className="descricao">{detalhe.descricao}</p>
-              {detalhe.descricaoEmIngles && (
-                <p className="nota">Descrição disponível apenas em inglês (fonte: PokéAPI).</p>
+              <p className="descricao" lang={idioma}>
+                {textos.descricao || t("Sem descrição disponível.")}
+              </p>
+              {textos.status === "traduzindo" && (
+                <p className="nota" role="status">{t("Traduzindo descrição...")}</p>
+              )}
+              {textos.status === "traduzido" && (
+                <p className="nota">{t("Tradução automática a partir do inglês (fonte: PokéAPI).")}</p>
+              )}
+              {textos.status === "erro" && (
+                <p className="nota">{t("Não foi possível traduzir agora; mostrando o original em inglês.")}</p>
               )}
             </div>
 
             <div className="coluna">
-              <h3 className="secao-titulo">Informações</h3>
+              <h3 className="secao-titulo">{t("Informações")}</h3>
               <dl className="info-grade">
                 <div>
-                  <dt>Altura</dt>
+                  <dt>{t("Altura")}</dt>
                   <dd>{unidade(detalhe.height)} m</dd>
                 </div>
                 <div>
-                  <dt>Peso</dt>
+                  <dt>{t("Peso")}</dt>
                   <dd>{unidade(detalhe.weight)} kg</dd>
                 </div>
                 <div>
-                  <dt>Geração</dt>
+                  <dt>{t("Geração")}</dt>
                   <dd>
-                    {geracao ? `${geracao.numero} · ${geracao.regiao}` : "—"}
+                    {geracao ? `${geracao.numero} · ${t(geracao.regiao)}` : "—"}
                   </dd>
                 </div>
                 <div>
-                  <dt>Exp. base</dt>
+                  <dt>{t("Exp. base")}</dt>
                   <dd>{detalhe.experienciaBase ?? "—"}</dd>
                 </div>
                 <div>
-                  <dt>Captura</dt>
+                  <dt>{t("Captura")}</dt>
                   <dd>{detalhe.taxaCaptura} / 255</dd>
                 </div>
               </dl>
 
-              <h3 className="secao-titulo">Habilidades</h3>
+              <h3 className="secao-titulo">{t("Habilidades")}</h3>
               <ul className="habilidades">
                 {detalhe.habilidades.map((h) => (
                   <li key={h.name}>
-                    {formatarNome(h.name)}
-                    {h.oculta && <em>Oculta</em>}
+                    {t(formatarNome(h.name))}
+                    {h.oculta && <em>{t("Oculta")}</em>}
                   </li>
                 ))}
               </ul>
 
-              <h3 className="secao-titulo">Estatísticas base</h3>
+              <h3 className="secao-titulo">{t("Estatísticas base")}</h3>
               <div className="stats">
                 {detalhe.stats.map((s) => (
                   <div className="stat" key={s.name}>
-                    <span className="stat-nome">{STAT_PT[s.name] ?? s.name}</span>
+                    <span className="stat-nome">{t(STAT_PT[s.name] ?? s.name)}</span>
                     <strong className="stat-valor">{s.value}</strong>
                     <div className="stat-barra">
                       <div
@@ -326,23 +345,23 @@ export default function PokemonModal({
                   </div>
                 ))}
                 <div className="stat stat-total">
-                  <span className="stat-nome">Total</span>
+                  <span className="stat-nome">{t("Total")}</span>
                   <strong className="stat-valor">{totalStats}</strong>
                 </div>
               </div>
 
-              <h3 className="secao-titulo">Fraquezas e resistências</h3>
+              <h3 className="secao-titulo">{t("Fraquezas e resistências")}</h3>
               <Efetividade detalhe={detalhe} tipos={tipos} />
             </div>
 
             <div className="coluna-larga">
-              <h3 className="secao-titulo">Linha de evolução</h3>
+              <h3 className="secao-titulo">{t("Linha de evolução")}</h3>
               {temEvolucao(detalhe.evolucao) ? (
                 <div className="evo-rolagem">
                   <ArvoreEvolucao no={detalhe.evolucao} atualId={id} onAbrir={onNavegar} />
                 </div>
               ) : (
-                <p className="texto-suave">Este Pokémon não possui evolução.</p>
+                <p className="texto-suave">{t("Este Pokémon não possui evolução.")}</p>
               )}
             </div>
           </div>
@@ -355,16 +374,16 @@ export default function PokemonModal({
             disabled={!anterior}
             onClick={() => anterior && onNavegar(anterior)}
           >
-            ← {anterior ? `${formatarNumero(anterior)} ${formatarNome(nomes.get(anterior) ?? "")}` : "Início"}
+            ← {anterior ? `${formatarNumero(anterior)} ${formatarNome(nomes.get(anterior) ?? "")}` : t("Início")}
           </button>
-          <span className="dica">← → navegam · Esc fecha</span>
+          <span className="dica">{t("← → navegam · Esc fecha")}</span>
           <button
             type="button"
             className="btn"
             disabled={!proximo}
             onClick={() => proximo && onNavegar(proximo)}
           >
-            {proximo ? `${formatarNumero(proximo)} ${formatarNome(nomes.get(proximo) ?? "")}` : "Fim"} →
+            {proximo ? `${formatarNumero(proximo)} ${formatarNome(nomes.get(proximo) ?? "")}` : t("Fim")} →
           </button>
         </footer>
       </section>

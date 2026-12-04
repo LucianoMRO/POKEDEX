@@ -1,7 +1,19 @@
 import { imagens } from "../api";
 import { formatarNome, formatarNumero } from "../constantes";
 import type { NoEvolucao } from "../types";
+import { useT } from "../i18n";
 import Imagem from "./Imagem";
+
+// "Nv. 16 · de dia" -> cada parte é traduzida separadamente
+function requisitoTraduzido(requisito: string, t: ReturnType<typeof useT>): string {
+  return requisito
+    .split(" · ")
+    .map((parte) => {
+      const nivel = /^Nv\. (\d+)$/.exec(parte);
+      return nivel ? t("Nv. {0}", nivel[1]) : t(parte);
+    })
+    .join(" · ");
+}
 
 interface Props {
   no: NoEvolucao;
@@ -10,13 +22,15 @@ interface Props {
 }
 
 export default function ArvoreEvolucao({ no, atualId, onAbrir }: Props) {
+  const t = useT();
+
   return (
     <div className="evo-no">
       <button
         type="button"
         className={`evo-card ${no.id === atualId ? "ativo" : ""}`}
         onClick={() => onAbrir(no.id)}
-        aria-label={`Ver ${formatarNome(no.name)}`}
+        aria-label={t("Ver {0}", formatarNome(no.name))}
         aria-current={no.id === atualId ? "true" : undefined}
       >
         <Imagem src={imagens.frente(no.id)} alt="" pixel />
@@ -30,7 +44,7 @@ export default function ArvoreEvolucao({ no, atualId, onAbrir }: Props) {
             <div className="evo-ramo" key={filho.id}>
               <div className="evo-seta">
                 <span aria-hidden="true">➜</span>
-                {filho.requisito && <small>{filho.requisito}</small>}
+                {filho.requisito && <small>{requisitoTraduzido(filho.requisito, t)}</small>}
               </div>
               <ArvoreEvolucao no={filho} atualId={atualId} onAbrir={onAbrir} />
             </div>

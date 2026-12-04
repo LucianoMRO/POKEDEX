@@ -1,5 +1,6 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { corDoTipo, GERACOES, TIPO_PT, TIPOS } from "../constantes";
+import { useT } from "../i18n";
 import type { Ordem } from "../types";
 
 interface Props {
@@ -21,57 +22,83 @@ interface Props {
 }
 
 export default function Filtros(p: Props) {
+  const t = useT();
+  // texto digitado no campo (só vira busca ao clicar em "Buscar" ou apertar Enter)
+  const [texto, setTexto] = useState(p.busca);
+  const [buscaAnterior, setBuscaAnterior] = useState(p.busca);
+
+  // mantém o campo sincronizado quando a busca é limpa por fora ("Limpar filtros")
+  if (p.busca !== buscaAnterior) {
+    setBuscaAnterior(p.busca);
+    setTexto(p.busca);
+  }
+
+  function buscar(e: FormEvent) {
+    e.preventDefault();
+    p.onBusca(texto.trim());
+  }
+
+  function limparBusca() {
+    setTexto("");
+    p.onBusca("");
+  }
+
   return (
-    <section className="filtros" aria-label="Pesquisa e filtros">
+    <section className="filtros" aria-label={t("Pesquisa e filtros")}>
       <div className="filtros-linha">
-        <div className="campo-busca">
-          <span className="campo-icone" aria-hidden="true">
-            ⌕
-          </span>
-          <input
-            type="text"
-            inputMode="search"
-            autoComplete="off"
-            spellCheck={false}
-            value={p.busca}
-            placeholder="Buscar por nome ou número (ex.: pikachu, 25)"
-            aria-label="Pesquisar por nome ou número"
-            onChange={(e) => p.onBusca(e.target.value)}
-          />
-          {p.busca && (
-            <button
-              type="button"
-              className="campo-limpar"
-              aria-label="Limpar busca"
-              onClick={() => p.onBusca("")}
-            >
-              ×
-            </button>
-          )}
-        </div>
+        <form className="busca-form" role="search" onSubmit={buscar}>
+          <div className="campo-busca">
+            <span className="campo-icone" aria-hidden="true">
+              ⌕
+            </span>
+            <input
+              type="text"
+              inputMode="search"
+              autoComplete="off"
+              spellCheck={false}
+              value={texto}
+              placeholder={t("Buscar por nome ou número (ex.: pikachu, 25)")}
+              aria-label={t("Pesquisar por nome ou número")}
+              onChange={(e) => setTexto(e.target.value)}
+            />
+            {texto && (
+              <button
+                type="button"
+                className="campo-limpar"
+                aria-label={t("Limpar busca")}
+                onClick={limparBusca}
+              >
+                ×
+              </button>
+            )}
+          </div>
+          <button type="submit" className="btn btn-primario btn-buscar">
+            {t("Buscar")}
+          </button>
+        </form>
 
         <label className="seletor">
-          <span>Geração</span>
+          <span>{t("Geração")}</span>
           <select
             value={p.geracao}
             onChange={(e) => p.onGeracao(Number(e.target.value))}
           >
-            <option value={0}>Todas</option>
+            <option value={0}>{t("Todas")}</option>
             {GERACOES.map((g) => (
               <option key={g.numero} value={g.numero}>
-                {g.numero} · {g.regiao}
+                {g.numero} · {t(g.regiao)}
               </option>
             ))}
           </select>
         </label>
 
         <label className="seletor">
-          <span>Ordenar</span>
+          <span>{t("Ordenar")}</span>
           <select value={p.ordem} onChange={(e) => p.onOrdem(e.target.value as Ordem)}>
-            <option value="numero">Número ↑</option>
-            <option value="numero-desc">Número ↓</option>
-            <option value="nome">Nome A–Z</option>
-            <option value="nome-desc">Nome Z–A</option>
+            <option value="numero">{t("Número ↑")}</option>
+            <option value="numero-desc">{t("Número ↓")}</option>
+            <option value="nome">{t("Nome A–Z")}</option>
+            <option value="nome-desc">{t("Nome Z–A")}</option>
           </select>
         </label>
 
@@ -81,43 +108,43 @@ export default function Filtros(p: Props) {
           aria-pressed={p.soFavoritos}
           onClick={() => p.onSoFavoritos(!p.soFavoritos)}
         >
-          ♥ Favoritos ({p.totalFavoritos})
+          ♥ {t("Favoritos")} ({p.totalFavoritos})
         </button>
 
         <button type="button" className="btn btn-primario" onClick={p.onAleatorio}>
-          ⚄ Aleatório
+          ⚄ {t("Aleatório")}
         </button>
       </div>
 
-      <div className="chips" role="group" aria-label="Filtrar por tipo">
+      <div className="chips" role="group" aria-label={t("Filtrar por tipo")}>
         <button
           type="button"
           className={`chip ${p.tipo === "" ? "chip-ativo" : ""}`}
           aria-pressed={p.tipo === ""}
           onClick={() => p.onTipo("")}
         >
-          Todos
+          {t("Todos")}
         </button>
 
-        {TIPOS.map((t) => (
+        {TIPOS.map((tp) => (
           <button
-            key={t}
+            key={tp}
             type="button"
-            className={`chip ${p.tipo === t ? "chip-ativo" : ""}`}
-            style={{ "--cor": corDoTipo(t) } as CSSProperties}
-            aria-pressed={p.tipo === t}
+            className={`chip ${p.tipo === tp ? "chip-ativo" : ""}`}
+            style={{ "--cor": corDoTipo(tp) } as CSSProperties}
+            aria-pressed={p.tipo === tp}
             disabled={!p.tiposProntos}
-            onClick={() => p.onTipo(p.tipo === t ? "" : t)}
+            onClick={() => p.onTipo(p.tipo === tp ? "" : tp)}
           >
             <i aria-hidden="true" />
-            {TIPO_PT[t]}
+            {t(TIPO_PT[tp])}
           </button>
         ))}
       </div>
 
       {p.temFiltros && (
         <button type="button" className="link-limpar" onClick={p.onLimpar}>
-          Limpar todos os filtros
+          {t("Limpar todos os filtros")}
         </button>
       )}
     </section>
