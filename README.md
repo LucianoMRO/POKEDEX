@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # PokéDex
 
 Pokédex completa feita com **React + TypeScript + Vite**, consumindo a [PokéAPI](https://pokeapi.co).
@@ -40,3 +41,6 @@ src/
 ├── hooks/            # useDados (lista, tipos, detalhe) e useFavoritos
 └── components/       # Topo, Filtros, PokemonCard, PokemonModal, ...
 ```
+=======
+
+>>>>>>> 59b4367c9943d97e0e0c9041ea027afa68c19371
