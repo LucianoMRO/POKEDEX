@@ -1,4 +1,6 @@
+import { useCallback, useState } from "react";
 import { useT } from "../i18n";
+import Creditos from "./Creditos";
 import SeletorIdioma from "./SeletorIdioma";
 
 interface Props {
@@ -10,10 +12,23 @@ interface Props {
 
 export default function Topo({ total, favoritos, idioma, onIdioma }: Props) {
   const t = useT();
+  const [infoAberta, setInfoAberta] = useState(false);
+  const fecharInfo = useCallback(() => setInfoAberta(false), []);
 
   return (
     <header className="topo">
-      <SeletorIdioma idioma={idioma} onIdioma={onIdioma} />
+      <div className="topo-barra">
+        <SeletorIdioma idioma={idioma} onIdioma={onIdioma} />
+        <button
+          type="button"
+          className="btn"
+          aria-haspopup="dialog"
+          onClick={() => setInfoAberta(true)}
+        >
+          ℹ {t("Info")}
+        </button>
+      </div>
+      {infoAberta && <Creditos onFechar={fecharInfo} />}
       <img className="topo-logo" src="/pokedex.svg" alt="" width={64} height={64} />
       <p className="topo-etiqueta">POKÉDEX // NACIONAL</p>
       <h1>

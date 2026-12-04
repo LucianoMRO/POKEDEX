@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "./App.css";
 import { TOTAL_POKEMON } from "./api";
-import Creditos from "./components/Creditos";
 import Filtros from "./components/Filtros";
 import PokemonCard from "./components/PokemonCard";
 import PokemonModal from "./components/PokemonModal";
@@ -13,7 +12,17 @@ import { useIdioma, useT } from "./i18n";
 import { abrirPokemon, fecharPokemon, usePokemonDaUrl } from "./router";
 import type { Ordem } from "./types";
 
-const PAGINA = 48;
+// Quantidade de Pokémon que cabe em uma tela (colunas × linhas), calculada pelo tamanho da janela.
+function porTela(): number {
+  const celular = window.innerWidth <= 760;
+  const largura = Math.min(1200, window.innerWidth * 0.94);
+  const minimo = celular ? 150 : 190;
+  const espaco = celular ? 12 : 16;
+  const altura = celular ? 235 : 270;
+  const colunas = Math.max(1, Math.floor((largura + espaco) / (minimo + espaco)));
+  const linhas = Math.max(2, Math.floor(window.innerHeight / (altura + espaco)));
+  return colunas * linhas;
+}
 
 function navegarNoModal(id: number) {
   abrirPokemon(id, true);
@@ -32,9 +41,9 @@ function App() {
   const [geracao, setGeracao] = useState(0);
   const [ordem, setOrdem] = useState<Ordem>("numero");
   const [soFavoritos, setSoFavoritos] = useState(false);
-  const [visiveis, setVisiveis] = useState(PAGINA);
+  const [tela] = useState(porTela);
+  const [visiveis, setVisiveis] = useState(tela);
   const [mostrarTopo, setMostrarTopo] = useState(false);
-  const sentinela = useRef<HTMLDivElement>(null);
 
   const nomes = useMemo(() => new Map(lista.map((p) => [p.id, p.name])), [lista]);
 
@@ -71,22 +80,6 @@ function App() {
   const temMais = visiveis < filtrados.length;
   const temFiltros = Boolean(busca || tipo || geracao || soFavoritos);
 
-  // rolagem infinita
-  useEffect(() => {
-    const alvo = sentinela.current;
-    if (!alvo || !temMais) return;
-
-    const observador = new IntersectionObserver(
-      (entradas) => {
-        if (entradas[0]?.isIntersecting) setVisiveis((v) => v + PAGINA);
-      },
-      { rootMargin: "600px" }
-    );
-
-    observador.observe(alvo);
-    return () => observador.disconnect();
-  }, [temMais, visiveis]);
-
   // botão "voltar ao topo"
   useEffect(() => {
     function aoRolar() {
@@ -98,7 +91,7 @@ function App() {
 
   function filtrar(aplicar: () => void) {
     aplicar();
-    setVisiveis(PAGINA);
+    setVisiveis(tela);
   }
 
   function limparFiltros() {
@@ -205,18 +198,16 @@ function App() {
         )}
 
         {temMais && (
-          <div className="mais" ref={sentinela}>
+          <div className="mais">
             <button
               type="button"
-              className="btn"
-              onClick={() => setVisiveis((v) => v + PAGINA)}
+              className="btn btn-primario"
+              onClick={() => setVisiveis(Infinity)}
             >
-              {t("Carregar mais")}
+              {t("Carregar todos os Pokémon")}
             </button>
           </div>
         )}
-
-        <Creditos />
 
         <footer className="rodape">
           <p>
