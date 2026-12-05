@@ -48,8 +48,8 @@ src/
 ├── i18n.ts           # idioma do site e função t() de tradução da interface
 ├── idiomas.ts        # lista de idiomas do seletor
 ├── traducao.ts       # tradução automática (MyMemory/Google) com cache
-├── hooks/            # useDados (lista, tipos, detalhe), useFavoritos e useTextos
-├── components/       # Topo, Filtros, PokemonCard, PokemonModal, ArvoreEvolucao, ...
+├── hooks/            # useDados (lista, tipos, detalhe), useFavoritos, useVistos (descobertos) e useTextos
+├── components/       # Topo (painel de nível/XP), Filtros, PokemonCard, PokemonModal (abas), Radar, Medidas, ...
 └── *.css             # index.css (base), App.css (componentes), game.css (tema videogame)
 ```
 

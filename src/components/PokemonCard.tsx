@@ -1,9 +1,11 @@
 // Cartão de um Pokémon na grade: arte, número, nome, tipos e botão de favorito, com efeitos ao passar o mouse.
 import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { imagens } from "../api";
+import { origemCard } from "../router";
 import { estiloTipos, formatarNome, formatarNumero } from "../constantes";
 import { useT } from "../i18n";
 import Imagem from "./Imagem";
+import Particulas from "./Particulas";
 import TipoBadge from "./TipoBadge";
 
 // Dados do Pokémon e funções de abrir o modal e favoritar.
@@ -13,6 +15,7 @@ interface Props {
   nome: string;
   tipos: string[] | undefined;
   favorito: boolean;
+  visto: boolean;
   onAbrir: (id: number) => void;
   onAlternar: (id: number) => void;
 }
@@ -23,7 +26,7 @@ const VARIAVEIS_MOUSE = ["--mx", "--my", "--px", "--py", "--rx", "--ry"];
 const INCLINACAO = 14; // graus máximos de inclinação 3D
 
 // Desenha o cartão; o efeito do mouse muda variáveis CSS direto no elemento (sem re-render).
-function PokemonCard({ id, indice, nome, tipos, favorito, onAbrir, onAlternar }: Props) {
+function PokemonCard({ id, indice, nome, tipos, favorito, visto, onAbrir, onAlternar }: Props) {
   const t = useT();
   const nomeFormatado = formatarNome(nome);
   const ref = useRef<HTMLLIElement>(null);
@@ -75,6 +78,15 @@ function PokemonCard({ id, indice, nome, tipos, favorito, onAbrir, onAlternar }:
     VARIAVEIS_MOUSE.forEach((v) => el.style.removeProperty(v));
   }
 
+  // Clique: o Pokémon "fala" (grito), guarda de onde o card saiu e abre o modal.
+  function abrirCard() {
+    const voz = new Audio(imagens.grito(id));
+    voz.volume = 0.6;
+    voz.play().catch(() => undefined);
+    origemCard.rect = ref.current?.getBoundingClientRect() ?? null;
+    onAbrir(id);
+  }
+
   const estilo = {
     ...estiloTipos(tipos),
     "--atraso": `${(indice % 12) * 45}ms`,
@@ -92,10 +104,11 @@ function PokemonCard({ id, indice, nome, tipos, favorito, onAbrir, onAlternar }:
       <button
         type="button"
         className="card-abrir"
-        onClick={() => onAbrir(id)}
+        onClick={abrirCard}
         aria-label={t("Ver detalhes de {0}, {1}", nomeFormatado, formatarNumero(id))}
       >
         <span className="card-numero">{formatarNumero(id)}</span>
+        <span className={visto ? "card-visto" : "card-novo"} aria-hidden="true">{visto ? "●" : "✦"}</span>
         <Imagem className="card-imagem" src={imagens.arte(id)} alt="" />
         <span className="card-nome">{nomeFormatado}</span>
         <span className="card-tipos">
@@ -121,15 +134,7 @@ function PokemonCard({ id, indice, nome, tipos, favorito, onAbrir, onAlternar }:
         {favorito ? "♥" : "♡"}
       </button>
 
-      {ativo && (
-        <>
-          <i className="faisca" aria-hidden="true" />
-          <i className="faisca" aria-hidden="true" />
-          <i className="faisca" aria-hidden="true" />
-          <i className="faisca" aria-hidden="true" />
-          <i className="faisca" aria-hidden="true" />
-        </>
-      )}
+      {ativo && <Particulas tipo={tipos?.[0]} n={14} />}
     </li>
   );
 }

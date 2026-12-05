@@ -4,6 +4,9 @@ import { useSyncExternalStore } from "react";
 import { TOTAL_POKEMON } from "./api";
 
 // Funções que querem ser avisadas quando a URL muda.
+// Posição do card clicado na tela; o modal usa para "sair" do card e expandir até o centro.
+export const origemCard: { rect: DOMRect | null } = { rect: null };
+
 const ouvintes = new Set<() => void>();
 
 // Avisa todos os ouvintes que a URL mudou.

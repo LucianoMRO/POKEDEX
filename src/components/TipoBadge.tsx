@@ -2,6 +2,7 @@
 import type { CSSProperties } from "react";
 import { corDoTipo, TIPO_PT } from "../constantes";
 import { useT } from "../i18n";
+import IconeTipo from "./IconeTipo";
 
 // Tipo a mostrar e se a etiqueta deve ser pequena.
 interface Props {
@@ -18,6 +19,7 @@ export default function TipoBadge({ tipo, pequeno }: Props) {
       className={`tipo ${pequeno ? "tipo-pequeno" : ""}`}
       style={{ "--cor": corDoTipo(tipo) } as CSSProperties}
     >
+      {!pequeno && <IconeTipo tipo={tipo} tamanho={20} />}
       {t(TIPO_PT[tipo] ?? tipo)}
     </span>
   );

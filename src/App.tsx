@@ -10,6 +10,7 @@ import Topo from "./components/Topo";
 import { geracaoDoId, normalizarBusca } from "./constantes";
 import { useLista, useTipos } from "./hooks/useDados";
 import { useFavoritos } from "./hooks/useFavoritos";
+import { useVistos } from "./hooks/useVistos";
 import { useIdioma, useT } from "./i18n";
 import { abrirPokemon, fecharPokemon, usePokemonDaUrl } from "./router";
 import type { Ordem } from "./types";
@@ -27,18 +28,24 @@ function porTela(): number {
 }
 
 // Quantos cards são montados por quadro ao clicar em "Carregar todos".
+// Marcos de favoritos que liberam uma conquista (aviso comemorativo).
+const CONQUISTAS: Record<number, { icone: string; titulo: string }> = {
+  1: { icone: "🎒", titulo: "Primeiro favorito! Sua jornada começou" },
+  5: { icone: "🔥", titulo: "5 favoritos: treinador iniciante" },
+  10: { icone: "🏅", titulo: "10 favoritos: colecionador" },
+  25: { icone: "🏆", titulo: "25 favoritos: mestre da coleção" },
+  50: { icone: "👑", titulo: "50 favoritos: lenda da Pokédex" },
+};
+
 const LOTE = 48; // cards montados por quadro ao carregar todos
 
 // Troca o Pokémon aberto no modal sem criar nova entrada no histórico.
-function navegarNoModal(id: number) {
-  abrirPokemon(id, true);
-}
-
 // Componente raiz: busca os dados, aplica filtros/ordenação e desenha a página.
 function App() {
   const { lista, carregando, erro, recarregar } = useLista();
   const dadosTipos = useTipos();
   const { favoritos, alternar } = useFavoritos();
+  const { vistos, marcar } = useVistos();
   const idAberto = usePokemonDaUrl();
 
   const [idioma, trocarIdioma] = useIdioma();
@@ -53,6 +60,8 @@ function App() {
   const [mostrarTopo, setMostrarTopo] = useState(false);
   const [carregandoTodos, setCarregandoTodos] = useState(false);
   const quadroCarga = useRef<number | null>(null);
+  const [conquista, setConquista] = useState<{ icone: string; titulo: string } | null>(null);
+  const tempoConquista = useRef<number | undefined>(undefined);
 
   const nomes = useMemo(() => new Map(lista.map((p) => [p.id, p.name])), [lista]);
 
@@ -141,12 +150,32 @@ function App() {
     });
   }
 
+  // Abre um Pokémon aleatório e registra como descoberto.
   function aleatorio() {
     if (lista.length === 0) return;
-    abrirPokemon(lista[Math.floor(Math.random() * lista.length)].id);
+    const id = lista[Math.floor(Math.random() * lista.length)].id;
+    marcar(id);
+    abrirPokemon(id);
   }
 
-  const abrir = useCallback((id: number) => abrirPokemon(id), []);
+  // Troca o Pokémon aberto dentro do modal (setas, evolução) sem nova entrada no histórico.
+  const navegarNoModal = useCallback((id: number) => {
+    marcar(id);
+    abrirPokemon(id, true);
+  }, [marcar]);
+
+  // Favorita/desfavorita e, se chegou num marco, mostra a conquista por 3,5 segundos.
+  function favoritar(id: number) {
+    alternar(id);
+    const marco = CONQUISTAS[favoritos.size + 1];
+    if (!favoritos.has(id) && marco) {
+      setConquista(marco);
+      window.clearTimeout(tempoConquista.current);
+      tempoConquista.current = window.setTimeout(() => setConquista(null), 3500);
+    }
+  }
+
+  const abrir = useCallback((id: number) => { marcar(id); abrirPokemon(id); }, [marcar]);
   const fechar = useCallback(() => fecharPokemon(), []);
 
   return (
@@ -158,6 +187,7 @@ function App() {
           onAleatorio={aleatorio}
           total={lista.length}
           favoritos={favoritos.size}
+          vistos={vistos.size}
           idioma={idioma}
           onIdioma={trocarIdioma}
         />
@@ -232,8 +262,9 @@ function App() {
                 nome={p.name}
                 tipos={dadosTipos?.porPokemon[p.id]}
                 favorito={favoritos.has(p.id)}
+                visto={vistos.has(p.id)}
                 onAbrir={abrir}
-                onAlternar={alternar}
+                onAlternar={favoritar}
               />
             ))}
           </ul>
@@ -266,6 +297,13 @@ function App() {
         </footer>
       </main>
 
+      {conquista && (
+        <div className="conquista" role="status">
+          <span aria-hidden="true">{conquista.icone}</span>
+          <b>{t(conquista.titulo)}</b>
+        </div>
+      )}
+
       {mostrarTopo && (
         <button
           type="button"
@@ -287,7 +325,7 @@ function App() {
           idioma={idioma}
           onFechar={fechar}
           onNavegar={navegarNoModal}
-          onAlternarFavorito={alternar}
+          onAlternarFavorito={favoritar}
         />
       )}
     </>

@@ -23,6 +23,9 @@ export const imagens = {
   arte: (id: number, shiny = false) =>
     `${SPRITES}/other/official-artwork/${shiny ? "shiny/" : ""}${id}.png`,
   frente: (id: number) => `${SPRITES}/${id}.png`,
+  // Grito (a "voz") do Pokémon, direto do repositório de sons da PokéAPI.
+  grito: (id: number) =>
+    `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${id}.ogg`,
 };
 
 /* ---------- utilidades ---------- */

@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import './game.css'
+import './brilho.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

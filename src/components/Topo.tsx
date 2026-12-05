@@ -1,19 +1,24 @@
 // Cabeçalho do site (menu, idioma, Info) e o bloco de apresentação com logo, título e números do resumo.
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "../i18n";
 import Creditos from "./Creditos";
+import Particulas from "./Particulas";
 import SeletorIdioma from "./SeletorIdioma";
 
 // Dados e ações que a página principal passa para o topo.
 interface Props {
   total: number;
   favoritos: number;
+  vistos: number;
   idioma: string;
   onIdioma: (codigo: string) => void;
   soFavoritos: boolean;
   onFavoritos: () => void;
   onAleatorio: () => void;
 }
+
+// XP necessário para subir de nível.
+const XP_POR_NIVEL = 20;
 
 // Número que "sobe" até o valor final (respeita "reduzir movimento": vira instantâneo).
 function Contador({ valor }: { valor: number }) {
@@ -42,16 +47,13 @@ function Contador({ valor }: { valor: number }) {
   return <>{exibido}</>;
 }
 
-// Cor e posição (variáveis CSS) de cada número do resumo.
-function estiloNumero(cor: string, indice: number): CSSProperties {
-  return { "--c": cor, "--i": indice } as CSSProperties;
-}
-
 // Desenha o menu fixo, o bloco de apresentação e o modal de créditos (Info).
-export default function Topo({ total, favoritos, idioma, onIdioma, soFavoritos, onFavoritos, onAleatorio }: Props) {
+export default function Topo({ total, favoritos, vistos, idioma, onIdioma, soFavoritos, onFavoritos, onAleatorio }: Props) {
   const t = useT();
   const [infoAberta, setInfoAberta] = useState(false);
   const fecharInfo = useCallback(() => setInfoAberta(false), []);
+  const xp = vistos + favoritos * 3;
+  const nivel = Math.floor(xp / XP_POR_NIVEL) + 1;
   const irParaBusca = () => document.querySelector(".filtros")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
@@ -79,62 +81,26 @@ export default function Topo({ total, favoritos, idioma, onIdioma, soFavoritos, 
           </div>
         </div>
       </header>
-      <section className="topo">
-      <div className="topo-fundo" aria-hidden="true">
-        <i className="topo-faisca" />
-        <i className="topo-faisca" />
-        <i className="topo-faisca" />
-        <i className="topo-faisca" />
-        <i className="topo-faisca" />
-      </div>
       {infoAberta && <Creditos onFechar={fecharInfo} />}
 
-      <div className="topo-logo-caixa">
-        <span className="topo-logo-anel" aria-hidden="true" />
-        <img className="topo-logo" src="/pokedex.svg" alt="" width={88} height={88} />
-        <span className="topo-logo-sombra" aria-hidden="true" />
-      </div>
-
-      <p className="topo-etiqueta">
-        <span className="topo-etiqueta-pilula">
-          <i className="led" aria-hidden="true" />
-          POKÉDEX // FANMADE
-        </span>
-      </p>
-
-      <h1>
-        <span className="t-poke">Poké</span>
-        <span className="t-dex">Dex</span>
-      </h1>
-
-      <p className="topo-subtitulo">
-        {t("Explore todos os Pokémon, veja estatísticas, fraquezas e linhas de evolução.")}
-      </p>
-
-      <ul className="topo-numeros" aria-label={t("Resumo")}>
-        <li style={estiloNumero("#22d3ee", 0)}>
-          <strong>{total ? <Contador valor={total} /> : "—"}</strong>
-          <span>{t("Pokémon")}</span>
-        </li>
-        <li style={estiloNumero("#a78bfa", 1)}>
-          <strong>
-            <Contador valor={9} />
-          </strong>
-          <span>{t("Gerações")}</span>
-        </li>
-        <li style={estiloNumero("#f472b6", 2)}>
-          <strong>
-            <Contador valor={18} />
-          </strong>
-          <span>{t("Tipos")}</span>
-        </li>
-        <li style={estiloNumero("#fb7185", 3)}>
-          <strong>
-            <Contador valor={favoritos} />
-          </strong>
-          <span>{t("Favoritos")}</span>
-        </li>
-      </ul>
+      {/* Painel do treinador: nível sobe com Pokémon descobertos (1 XP) e favoritos (3 XP) */}
+      <section className="painel" aria-label={t("Seu progresso")}>
+        <Particulas n={20} />
+        <div className="painel-nivel">
+          <span>{t("Nível")}</span>
+          <strong>{nivel}</strong>
+        </div>
+        <div className="painel-meio">
+          <h1>Poké<b>Dex</b></h1>
+          <div className="barra" role="progressbar" aria-valuemin={0} aria-valuemax={XP_POR_NIVEL} aria-valuenow={xp % XP_POR_NIVEL}>
+            <i style={{ width: `${((xp % XP_POR_NIVEL) / XP_POR_NIVEL) * 100}%` }} />
+          </div>
+          <p>{t("Toque nos Pokémon para descobrir e favorite para subir de nível")}</p>
+        </div>
+        <ul className="painel-nums">
+          <li><b>👁 <Contador valor={vistos} /></b><span>{t("de {0} descobertos", total)}</span></li>
+          <li><b>♥ <Contador valor={favoritos} /></b><span>{t("Favoritos")}</span></li>
+        </ul>
       </section>
     </>
   );

@@ -4,6 +4,7 @@ import { formatarNome, formatarNumero } from "../constantes";
 import type { NoEvolucao } from "../types";
 import { useT } from "../i18n";
 import Imagem from "./Imagem";
+import Particulas from "./Particulas";
 
 // "Nv. 16 · de dia" -> cada parte é traduzida separadamente
 function requisitoTraduzido(requisito: string, t: ReturnType<typeof useT>): string {
@@ -20,11 +21,12 @@ function requisitoTraduzido(requisito: string, t: ReturnType<typeof useT>): stri
 interface Props {
   no: NoEvolucao;
   atualId: number;
+  tipo?: string;
   onAbrir: (id: number) => void;
 }
 
 // Desenha o Pokémon do nó e, de forma recursiva, as evoluções dele.
-export default function ArvoreEvolucao({ no, atualId, onAbrir }: Props) {
+export default function ArvoreEvolucao({ no, atualId, tipo, onAbrir }: Props) {
   const t = useT();
 
   return (
@@ -36,6 +38,7 @@ export default function ArvoreEvolucao({ no, atualId, onAbrir }: Props) {
         aria-label={t("Ver {0}", formatarNome(no.name))}
         aria-current={no.id === atualId ? "true" : undefined}
       >
+        {no.id === atualId && <Particulas tipo={tipo} n={8} />}
         <Imagem src={imagens.frente(no.id)} alt="" pixel />
         <strong>{formatarNome(no.name)}</strong>
         <small>{formatarNumero(no.id)}</small>
@@ -49,7 +52,7 @@ export default function ArvoreEvolucao({ no, atualId, onAbrir }: Props) {
                 <span aria-hidden="true">➜</span>
                 {filho.requisito && <small>{requisitoTraduzido(filho.requisito, t)}</small>}
               </div>
-              <ArvoreEvolucao no={filho} atualId={atualId} onAbrir={onAbrir} />
+              <ArvoreEvolucao no={filho} atualId={atualId} tipo={tipo} onAbrir={onAbrir} />
             </div>
           ))}
         </div>

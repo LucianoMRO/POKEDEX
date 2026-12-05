@@ -1,21 +1,24 @@
 // Janela de detalhes de um Pokémon: arte (normal/shiny), grito, descrição, medidas, habilidades,
 // estatísticas, fraquezas/resistências, linha de evolução e navegação anterior/próximo.
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { imagens, precarregarDetalhe, TOTAL_POKEMON } from "../api";
 import {
   estiloTipos,
   formatarNome,
   formatarNumero,
-  geracaoDoId,
-  STAT_PT,
+  TIPOS,
 } from "../constantes";
 import { calcularEfetividade } from "../efetividade";
 import { useDetalhe } from "../hooks/useDados";
 import { useTextos } from "../hooks/useTextos";
 import { useT } from "../i18n";
+import { origemCard } from "../router";
 import type { Detalhe, NoEvolucao, TipoInfo } from "../types";
 import ArvoreEvolucao from "./ArvoreEvolucao";
 import Imagem from "./Imagem";
+import Medidas from "./Medidas";
+import Radar from "./Radar";
+import Particulas from "./Particulas";
 import TipoBadge from "./TipoBadge";
 
 // Pokémon aberto, nomes para navegação, dados de tipos e funções de fechar/navegar/favoritar.
@@ -52,33 +55,31 @@ function Efetividade({ detalhe, tipos }: { detalhe: Detalhe; tipos: TipoInfo[] |
 
   if (!ef) return <p className="texto-suave">{t("Carregando tabela de tipos...")}</p>;
 
-  const grupos: { rotulo: string; classe: string; itens: string[] }[] = [
-    { rotulo: t("Fraco ×4"), classe: "x4", itens: ef.x4 },
-    { rotulo: t("Fraco ×2"), classe: "x2", itens: ef.x2 },
-    { rotulo: t("Resiste ×½"), classe: "x05", itens: ef.x05 },
-    { rotulo: t("Resiste ×¼"), classe: "x025", itens: ef.x025 },
-    { rotulo: t("Imune ×0"), classe: "x0", itens: ef.x0 },
+  // multiplicador de cada tipo atacante; quem não aparece causa dano normal (1×)
+  const grupos: [string[], string, string][] = [
+    [ef.x4, "x4", "4×"], [ef.x2, "x2", "2×"], [ef.x05, "x05", "½×"], [ef.x025, "x025", "¼×"], [ef.x0, "x0", "0×"],
   ];
+  const info = new Map<string, { classe: string; rotulo: string }>();
+  grupos.forEach(([lista, classe, rotulo]) => lista.forEach((tp) => info.set(tp, { classe, rotulo })));
 
   return (
-    <div className="efet">
-      {grupos
-        .filter((g) => g.itens.length > 0)
-        .map((g) => (
-          <div className="efet-linha" key={g.rotulo}>
-            <span className={`efet-rotulo ${g.classe}`}>{g.rotulo}</span>
-            <div className="efet-tipos">
-              {g.itens.map((t) => (
-                <TipoBadge key={t} tipo={t} pequeno />
-              ))}
+    <>
+      <div className="efet-grade">
+        {TIPOS.map((tp) => {
+          const i = info.get(tp);
+          return (
+            <div className={`efet-item ${i?.classe ?? "neutro"}`} key={tp}>
+              <TipoBadge tipo={tp} pequeno />
+              <b>{i?.rotulo ?? "1×"}</b>
             </div>
-          </div>
-        ))}
-    </div>
+          );
+        })}
+      </div>
+      <p className="nota">{t("Dano que cada tipo causa neste Pokémon: 2× e 4× são fraquezas; ½×, ¼× e 0× são defesas.")}</p>
+    </>
   );
 }
 
-// Desenha o modal completo e cuida de foco, teclado (← → Esc) e título da aba.
 export default function PokemonModal({
   id,
   nomes,
@@ -98,6 +99,21 @@ export default function PokemonModal({
 
   const anterior = id > 1 ? id - 1 : null;
   const proximo = id < TOTAL_POKEMON ? id + 1 : null;
+
+  // Animação de abertura: o modal começa na posição/tamanho do card clicado, virado ao contrário,
+  // e gira expandindo até o centro da tela (variáveis CSS lidas pelo keyframe "cardExpande").
+  useLayoutEffect(() => {
+    const origem = origemCard.rect;
+    origemCard.rect = null;
+    const el = painelRef.current;
+    if (!origem || !el) return;
+    const alvo = el.getBoundingClientRect();
+    el.style.setProperty("--dx", `${origem.left + origem.width / 2 - (alvo.left + alvo.width / 2)}px`);
+    el.style.setProperty("--dy", `${origem.top + origem.height / 2 - (alvo.top + alvo.height / 2)}px`);
+    el.style.setProperty("--sx", String(origem.width / alvo.width));
+    el.style.setProperty("--sy", String(origem.height / alvo.height));
+    el.classList.add("vindo-do-card");
+  }, []);
 
   // foco, scroll e restauração do foco
   useEffect(() => {
@@ -141,9 +157,6 @@ export default function PokemonModal({
     if (proximo) precarregarDetalhe(proximo);
   }, [detalhe, anterior, proximo]);
 
-  const geracao = geracaoDoId(id);
-  const unidade = (valor: number) => (valor / 10).toLocaleString(idioma);
-  const totalStats = detalhe?.stats.reduce((soma, s) => soma + s.value, 0) ?? 0;
 
   // Paralaxe e brilho do palco seguindo o mouse (sem re-render).
   function moverPalco(e: PointerEvent<HTMLDivElement>) {
@@ -178,6 +191,7 @@ export default function PokemonModal({
         onClick={(e) => e.stopPropagation()}
       >
         <header className="modal-topo">
+          {detalhe && <Particulas tipo={detalhe.types[0]} n={14} />}
           <div key={id}>
             <p className="modal-numero">{formatarNumero(id)}</p>
             <h2 id="modal-titulo">{nomeAtual || t("Carregando...")}</h2>
@@ -232,21 +246,9 @@ export default function PokemonModal({
         )}
 
         {detalhe && (
-          <div className="modal-evo" key={`evo-${id}`}>
-            <h3 className="secao-titulo">{t("Linha de evolução")}</h3>
-            {temEvolucao(detalhe.evolucao) ? (
-              <div className="evo-rolagem">
-                <ArvoreEvolucao no={detalhe.evolucao} atualId={id} onAbrir={onNavegar} />
-              </div>
-            ) : (
-              <p className="texto-suave">{t("Este Pokémon não possui evolução.")}</p>
-            )}
-          </div>
-        )}
-
-        {detalhe && (
-          <div className="modal-corpo" key={id}>
-            <div className="coluna">
+          <div className="modal-corpo modal-unico" key={id}>
+            {/* Esquerda: visual do Pokémon + texto para ler, sempre juntos */}
+            <div className="coluna coluna-visual">
               <div
                 ref={palcoRef}
                 className={`palco ${shiny ? "shiny" : ""}`}
@@ -256,121 +258,61 @@ export default function PokemonModal({
                 <div className="palco-fx" aria-hidden="true">
                   <span className="palco-anel" />
                   <span className="palco-anel dois" />
-                  <i className="faisca" />
-                  <i className="faisca" />
-                  <i className="faisca" />
-                  <i className="faisca" />
-                  <i className="faisca" />
+                  <Particulas tipo={detalhe.types[0]} n={26} />
+                  {detalhe.types[1] && <Particulas tipo={detalhe.types[1]} n={10} />}
                 </div>
                 <Imagem
                   key={`${id}-${shiny}`}
                   className="palco-arte"
                   src={imagens.arte(id, shiny)}
-                  alt={
-                    shiny
-                      ? t("Arte oficial de {0} (shiny)", nomeAtual)
-                      : t("Arte oficial de {0}", nomeAtual)
-                  }
+                  alt={shiny ? t("Arte oficial de {0} (shiny)", nomeAtual) : t("Arte oficial de {0}", nomeAtual)}
                 />
               </div>
 
               <div className="controles">
-                <button
-                  type="button"
-                  className={`btn ${shiny ? "btn-ativo" : ""}`}
-                  aria-pressed={shiny}
-                  onClick={() => setShiny(!shiny)}
-                >
+                <button type="button" className={`btn ${shiny ? "btn-ativo" : ""}`} aria-pressed={shiny} onClick={() => setShiny(!shiny)}>
                   ✦ {t("Shiny")}
                 </button>
-
                 {detalhe.grito && (
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => tocarGrito(detalhe.grito as string)}
-                  >
+                  <button type="button" className="btn" onClick={() => tocarGrito(detalhe.grito as string)}>
                     ♪ {t("Grito")}
                   </button>
                 )}
               </div>
 
-              <p className="descricao" lang={idioma}>
-                {textos.descricao || t("Sem descrição disponível.")}
-              </p>
-              {textos.status === "traduzindo" && (
-                <p className="nota" role="status">{t("Traduzindo descrição...")}</p>
-              )}
-              {textos.status === "traduzido" && (
-                <p className="nota">{t("Tradução automática a partir do inglês (fonte: PokéAPI).")}</p>
-              )}
-              {textos.status === "erro" && (
-                <p className="nota">{t("Não foi possível traduzir agora; mostrando o original em inglês.")}</p>
-              )}
+              <p className="descricao" lang={idioma}>{textos.descricao || t("Sem descrição disponível.")}</p>
+              {textos.status === "traduzindo" && <p className="nota" role="status">{t("Traduzindo descrição...")}</p>}
+              {textos.status === "traduzido" && <p className="nota">{t("Tradução automática a partir do inglês (fonte: PokéAPI).")}</p>}
+              {textos.status === "erro" && <p className="nota">{t("Não foi possível traduzir agora; mostrando o original em inglês.")}</p>}
             </div>
 
+            {/* Direita: todas as informações em uma só tela */}
             <div className="coluna">
-              <h3 className="secao-titulo">{t("Informações")}</h3>
-              <dl className="info-grade">
-                <div>
-                  <dt>{t("Altura")}</dt>
-                  <dd>{unidade(detalhe.height)} m</dd>
-                </div>
-                <div>
-                  <dt>{t("Peso")}</dt>
-                  <dd>{unidade(detalhe.weight)} kg</dd>
-                </div>
-                <div>
-                  <dt>{t("Geração")}</dt>
-                  <dd>
-                    {geracao ? `${geracao.numero} · ${t(geracao.regiao)}` : "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t("Exp. base")}</dt>
-                  <dd>{detalhe.experienciaBase ?? "—"}</dd>
-                </div>
-                <div>
-                  <dt>{t("Captura")}</dt>
-                  <dd>{detalhe.taxaCaptura} / 255</dd>
-                </div>
-              </dl>
-
-              <h3 className="secao-titulo">{t("Habilidades")}</h3>
+              <h3 className="secao-titulo">{t("Poder")}</h3>
+              <Radar stats={detalhe.stats} />
               <ul className="habilidades">
                 {detalhe.habilidades.map((h) => (
-                  <li key={h.name}>
+                  <li key={h.name} className={h.oculta ? "oculta" : ""}>
                     {t(formatarNome(h.name))}
                     {h.oculta && <em>{t("Oculta")}</em>}
                   </li>
                 ))}
               </ul>
 
-              <h3 className="secao-titulo">{t("Estatísticas base")}</h3>
-              <div className="stats">
-                {detalhe.stats.map((s) => (
-                  <div className="stat" key={s.name}>
-                    <span className="stat-nome">{t(STAT_PT[s.name] ?? s.name)}</span>
-                    <strong className="stat-valor">{s.value}</strong>
-                    <div className="stat-barra">
-                      <div
-                        className="stat-progresso"
-                        style={{
-                          width: `${Math.min((s.value / 200) * 100, 100)}%`,
-                          background: `hsl(${Math.min(s.value, 150) / 150 * 130} 80% 55%)`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-                <div className="stat stat-total">
-                  <span className="stat-nome">{t("Total")}</span>
-                  <strong className="stat-valor">{totalStats}</strong>
-                </div>
-              </div>
-
-              <h3 className="secao-titulo">{t("Fraquezas e resistências")}</h3>
+              <h3 className="secao-titulo">{t("Fraquezas")}</h3>
               <Efetividade detalhe={detalhe} tipos={tipos} />
+
+              <h3 className="secao-titulo">{t("Medidas")}</h3>
+              <Medidas detalhe={detalhe} idioma={idioma} />
+
+              <h3 className="secao-titulo">{t("Evolução")}</h3>
+              {temEvolucao(detalhe.evolucao) ? (
+                <div className="evo-rolagem">
+                  <ArvoreEvolucao no={detalhe.evolucao} atualId={id} tipo={detalhe.types[0]} onAbrir={onNavegar} />
+                </div>
+              ) : (
+                <p className="texto-suave">{t("Este Pokémon não possui evolução.")}</p>
+              )}
             </div>
           </div>
         )}
