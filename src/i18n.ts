@@ -5,10 +5,14 @@
 import { useSyncExternalStore } from "react";
 import { traduzirLote } from "./traducao";
 
+// Idioma original do texto escrito no código.
 const BASE = "pt-BR";
+// Chave do localStorage onde o idioma escolhido fica salvo.
 const CHAVE_IDIOMA = "pokedex:idioma";
+// Idiomas escritos da direita para a esquerda.
 const RTL = new Set(["ar", "he", "fa", "ur", "yi", "ug", "ps", "sd", "ku"]);
 
+// Lê o idioma salvo no navegador (ou usa o padrão).
 function lerIdioma(): string {
   try {
     return localStorage.getItem(CHAVE_IDIOMA) || BASE;
@@ -17,6 +21,7 @@ function lerIdioma(): string {
   }
 }
 
+// Lê as traduções já guardadas de um idioma.
 function lerDicionario(codigo: string): Record<string, string> {
   try {
     return JSON.parse(localStorage.getItem(`pokedex:v1:ui:${codigo}`) ?? "{}") as Record<
@@ -28,6 +33,7 @@ function lerDicionario(codigo: string): Record<string, string> {
   }
 }
 
+// Estado do módulo: idioma atual, traduções dele, versão (para redesenhar), controle de lote e ouvintes.
 let idioma = lerIdioma();
 let dicionario = lerDicionario(idioma);
 let versao = 0;
@@ -36,17 +42,20 @@ const ouvintes = new Set<() => void>();
 const pendentes = new Set<string>();
 const tentadas = new Set<string>();
 
+// Ajusta lang e dir (ltr/rtl) da página conforme o idioma.
 function aplicarNoDocumento() {
   document.documentElement.lang = idioma;
   document.documentElement.dir = RTL.has(idioma.split("-")[0]) ? "rtl" : "ltr";
 }
 aplicarNoDocumento();
 
+// Avisa os componentes para redesenharem (idioma mudou ou chegaram traduções).
 function notificar() {
   versao += 1;
   ouvintes.forEach((ouvinte) => ouvinte());
 }
 
+// Traduz em lote as frases pendentes, guarda no cache e redesenha a tela.
 async function processar() {
   agendado = false;
   const alvo = idioma;
@@ -69,6 +78,7 @@ async function processar() {
   }
 }
 
+// Marca uma frase para tradução (agrupa vários pedidos em um só lote).
 function pedir(texto: string) {
   if (tentadas.has(texto)) return;
   tentadas.add(texto);
@@ -79,6 +89,7 @@ function pedir(texto: string) {
   }
 }
 
+// Devolve o texto no idioma atual; sem tradução ainda, mostra o original e pede a tradução. {0}, {1}... são substituídos pelos valores.
 export function t(texto: string, ...valores: (string | number)[]): string {
   let resultado = idioma === BASE ? texto : dicionario[texto];
   if (resultado === undefined) {
@@ -90,6 +101,7 @@ export function t(texto: string, ...valores: (string | number)[]): string {
     : resultado;
 }
 
+// Troca o idioma do site, salva a escolha e redesenha a tela.
 export function trocarIdioma(codigo: string) {
   if (codigo === idioma) return;
   idioma = codigo;
@@ -105,6 +117,7 @@ export function trocarIdioma(codigo: string) {
   notificar();
 }
 
+// Registra um componente para ser avisado das mudanças.
 function inscrever(ouvinte: () => void) {
   ouvintes.add(ouvinte);
   return () => {
@@ -118,6 +131,7 @@ export function useT() {
   return t;
 }
 
+// Hook que devolve [idiomaAtual, trocarIdioma].
 export function useIdioma() {
   const atual = useSyncExternalStore(inscrever, () => idioma);
   return [atual, trocarIdioma] as const;

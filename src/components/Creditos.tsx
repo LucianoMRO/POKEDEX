@@ -1,10 +1,13 @@
+// Janela "Info": aviso de projeto de fã, não oficial, com os créditos à Nintendo, Game Freak e PokéAPI.
 import { useEffect, useRef } from "react";
 import { useT } from "../i18n";
 
+// Função chamada para fechar a janela.
 interface Props {
   onFechar: () => void;
 }
 
+// Janela de créditos; fecha com Esc ou clicando fora, e devolve o foco ao botão que a abriu.
 export default function Creditos({ onFechar }: Props) {
   const t = useT();
   const painelRef = useRef<HTMLElement>(null);

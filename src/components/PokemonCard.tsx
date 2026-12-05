@@ -1,3 +1,4 @@
+// Cartão de um Pokémon na grade: arte, número, nome, tipos e botão de favorito, com efeitos ao passar o mouse.
 import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { imagens } from "../api";
 import { estiloTipos, formatarNome, formatarNumero } from "../constantes";
@@ -5,6 +6,7 @@ import { useT } from "../i18n";
 import Imagem from "./Imagem";
 import TipoBadge from "./TipoBadge";
 
+// Dados do Pokémon e funções de abrir o modal e favoritar.
 interface Props {
   id: number;
   indice: number;
@@ -15,9 +17,12 @@ interface Props {
   onAlternar: (id: number) => void;
 }
 
+// Variáveis CSS que seguem o mouse (inclinação, brilho e paralaxe).
 const VARIAVEIS_MOUSE = ["--mx", "--my", "--px", "--py", "--rx", "--ry"];
+// Inclinação 3D máxima do cartão, em graus.
 const INCLINACAO = 14; // graus máximos de inclinação 3D
 
+// Desenha o cartão; o efeito do mouse muda variáveis CSS direto no elemento (sem re-render).
 function PokemonCard({ id, indice, nome, tipos, favorito, onAbrir, onAlternar }: Props) {
   const t = useT();
   const nomeFormatado = formatarNome(nome);
@@ -129,4 +134,5 @@ function PokemonCard({ id, indice, nome, tipos, favorito, onAbrir, onAlternar }:
   );
 }
 
+// Memoizado: o cartão só redesenha se seus dados mudarem.
 export default memo(PokemonCard);

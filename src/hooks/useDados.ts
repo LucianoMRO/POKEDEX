@@ -1,9 +1,12 @@
+// Hooks que carregam os dados da PokéAPI para as telas (lista, tipos e detalhe de um Pokémon).
 import { useEffect, useState } from "react";
 import { carregarDetalhe, carregarLista, carregarTipos, detalheEmCache } from "../api";
 import type { DadosTipos, Detalhe, PokemonResumo } from "../types";
 
+// Lista vazia reutilizada (evita criar um array novo a cada render).
 const LISTA_VAZIA: PokemonResumo[] = [];
 
+// Carrega a lista de Pokémon; devolve a lista, "carregando", mensagem de erro e função para tentar de novo.
 export function useLista() {
   const [tentativa, setTentativa] = useState(0);
   const [resultado, setResultado] = useState<{
@@ -43,6 +46,7 @@ export function useLista() {
   };
 }
 
+// Carrega os dados de tipos (relações de dano e Pokémon de cada tipo); null enquanto não chega.
 export function useTipos(): DadosTipos | null {
   const [dados, setDados] = useState<DadosTipos | null>(null);
 
@@ -63,6 +67,7 @@ export function useTipos(): DadosTipos | null {
   return dados;
 }
 
+// Carrega os detalhes de um Pokémon; devolve o detalhe, "carregando", erro e função para tentar de novo.
 export function useDetalhe(id: number) {
   const [tentativa, setTentativa] = useState(0);
   const [estado, setEstado] = useState<{

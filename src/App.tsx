@@ -1,3 +1,5 @@
+// Tela principal do app: junta topo, filtros, grade de cartões, modal de detalhes e rodapé.
+// Aqui ficam o estado dos filtros (busca, tipo, geração, ordem, favoritos) e o carregamento por lotes.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 import { TOTAL_POKEMON } from "./api";
@@ -24,12 +26,15 @@ function porTela(): number {
   return colunas * linhas;
 }
 
+// Quantos cards são montados por quadro ao clicar em "Carregar todos".
 const LOTE = 48; // cards montados por quadro ao carregar todos
 
+// Troca o Pokémon aberto no modal sem criar nova entrada no histórico.
 function navegarNoModal(id: number) {
   abrirPokemon(id, true);
 }
 
+// Componente raiz: busca os dados, aplica filtros/ordenação e desenha a página.
 function App() {
   const { lista, carregando, erro, recarregar } = useLista();
   const dadosTipos = useTipos();

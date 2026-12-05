@@ -1,3 +1,7 @@
+/* Estilos dos componentes do app, por seção: layout, filtros, cartões, badges de tipo, estados,
+   modal de detalhes, estatísticas, fraquezas, evolução, seletor de idioma, topo e animações.
+   Os efeitos (hover 3D dos cartões, modal, topo) vêm nas seções "Efeitos" e "Animações" mais abaixo. */
+
 /* ========== Layout ========== */
 .pagina {
   width: min(1200px, 94%);
@@ -525,11 +529,6 @@ img.card-imagem:not(.carregada) {
   min-width: 0;
 }
 
-.coluna-larga {
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-
 .palco {
   display: grid;
   place-items: center;
@@ -549,20 +548,6 @@ img.card-imagem:not(.carregada) {
   animation: aparecer 0.3s ease-out;
 }
 
-.palco-sprites {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-}
-
-.palco-sprite {
-  width: 192px;
-  height: 192px;
-  max-width: 45%;
-  object-fit: contain;
-}
-
 .controles {
   display: flex;
   flex-wrap: wrap;
@@ -573,27 +558,6 @@ img.card-imagem:not(.carregada) {
   height: 38px;
   padding: 0 12px;
   font-size: 13px;
-}
-
-.segmentado {
-  display: inline-flex;
-  overflow: hidden;
-  border: 1px solid var(--borda);
-  border-radius: 12px;
-}
-
-.segmentado button {
-  height: 36px;
-  padding: 0 12px;
-  background: var(--superficie);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--texto-2);
-}
-
-.segmentado button.ativo {
-  background: var(--roxo);
-  color: #fff;
 }
 
 .descricao {
@@ -938,11 +902,6 @@ img.card-imagem:not(.carregada) {
   to { opacity: 1; transform: none; }
 }
 
-@keyframes entrar {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-
 @keyframes crescer {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -951,11 +910,6 @@ img.card-imagem:not(.carregada) {
 @keyframes brilho {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
-}
-
-@keyframes flutuar {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
 }
 
 /* ---------- formulário de busca (campo + botão) ---------- */
@@ -1002,18 +956,6 @@ img.card-imagem:not(.carregada) {
 }
 
 /* ========== Barra do topo e Info ========== */
-.topo-barra {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.topo-barra .seletor-idioma {
-  margin-bottom: 0;
-}
 
 .info-painel {
   position: relative;
@@ -1346,13 +1288,8 @@ img.card-imagem:not(.carregada) {
   box-shadow: 0 6px 16px color-mix(in srgb, var(--cor, #8b5cf6) 35%, transparent);
 }
 
-.segmentado button {
-  transition: background 0.3s, color 0.3s;
-}
-
 /* seções entram em sequência */
-.coluna > *,
-.coluna-larga > * {
+.coluna > * {
   animation: surgir 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
@@ -1365,7 +1302,6 @@ img.card-imagem:not(.carregada) {
 .coluna > :nth-child(7) { animation-delay: 0.35s; }
 .coluna > :nth-child(8) { animation-delay: 0.4s; }
 .coluna > :nth-child(n + 9) { animation-delay: 0.45s; }
-.coluna-larga > * { animation-delay: 0.45s; }
 
 .secao-titulo {
   display: flex;
@@ -1459,23 +1395,6 @@ img.card-imagem:not(.carregada) {
 
 img.palco-arte:not(.carregada) {
   opacity: 0;
-}
-
-.palco-sprites {
-  position: relative;
-  z-index: 1;
-  translate: calc(var(--px) * 10px) calc(var(--py) * 10px);
-  transition: translate 0.15s ease-out;
-}
-
-.palco-sprite {
-  animation:
-    palcoEntrar 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards,
-    flutuarSuave 3.5s ease-in-out 0.5s infinite;
-}
-
-.palco-sprite:nth-child(2) {
-  animation-delay: 0.12s, 1.2s;
 }
 
 /* informações, habilidades e estatísticas */
@@ -1599,11 +1518,6 @@ img.palco-arte:not(.carregada) {
   to { opacity: 1; transform: none; filter: blur(0); }
 }
 
-@keyframes fluir {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
 @keyframes varrer {
   0% { translate: -100% 0; }
   25%, 100% { translate: 100% 0; }
@@ -1621,16 +1535,6 @@ img.palco-arte:not(.carregada) {
 
 @keyframes rodar {
   to { rotate: 360deg; }
-}
-
-@keyframes palcoEntrar {
-  from { opacity: 0; scale: 0.6; }
-  to { opacity: 1; scale: 1; }
-}
-
-@keyframes flutuarSuave {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-10px) rotate(1.2deg); }
 }
 
 @keyframes empurrar {
@@ -1679,7 +1583,6 @@ img.palco-arte:not(.carregada) {
     linear-gradient(180deg, #131b46, #0a0f2a);
 }
 
-.topo-barra,
 .topo-logo-caixa,
 .topo-etiqueta,
 .topo h1,
@@ -1707,15 +1610,6 @@ img.palco-arte:not(.carregada) {
 .topo-faisca:nth-of-type(5) { top: 36%; left: 26%; width: 7px; height: 7px; background: #67e8f9; animation-delay: 3.1s; }
 
 /* barra: idioma à esquerda, info à direita */
-.topo-barra {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 6px;
-  animation: surgir 0.5s ease-out backwards;
-}
 
 .seletor-idioma {
   flex-direction: row;
@@ -2007,10 +1901,6 @@ img.palco-arte:not(.carregada) {
     border-radius: 22px;
   }
 
-  .topo-barra {
-    justify-content: center;
-  }
-
   .seletor-idioma select {
     max-width: 180px;
   }
@@ -2018,11 +1908,6 @@ img.palco-arte:not(.carregada) {
   .topo-numeros {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-@keyframes piscar {
-  0%, 100% { opacity: 0; scale: 0.3; }
-  50% { opacity: 0.95; scale: 1; }
 }
 
 @keyframes sombra {

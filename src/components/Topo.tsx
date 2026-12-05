@@ -1,16 +1,18 @@
+// Cabeçalho do site (menu, idioma, Info) e o bloco de apresentação com logo, título e números do resumo.
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useT } from "../i18n";
 import Creditos from "./Creditos";
 import SeletorIdioma from "./SeletorIdioma";
 
+// Dados e ações que a página principal passa para o topo.
 interface Props {
   total: number;
   favoritos: number;
   idioma: string;
   onIdioma: (codigo: string) => void;
-  soFavoritos?: boolean;
-  onFavoritos?: () => void;
-  onAleatorio?: () => void;
+  soFavoritos: boolean;
+  onFavoritos: () => void;
+  onAleatorio: () => void;
 }
 
 // Número que "sobe" até o valor final (respeita "reduzir movimento": vira instantâneo).
@@ -40,10 +42,12 @@ function Contador({ valor }: { valor: number }) {
   return <>{exibido}</>;
 }
 
+// Cor e posição (variáveis CSS) de cada número do resumo.
 function estiloNumero(cor: string, indice: number): CSSProperties {
   return { "--c": cor, "--i": indice } as CSSProperties;
 }
 
+// Desenha o menu fixo, o bloco de apresentação e o modal de créditos (Info).
 export default function Topo({ total, favoritos, idioma, onIdioma, soFavoritos, onFavoritos, onAleatorio }: Props) {
   const t = useT();
   const [infoAberta, setInfoAberta] = useState(false);
@@ -61,7 +65,7 @@ export default function Topo({ total, favoritos, idioma, onIdioma, soFavoritos, 
           <nav className="site-nav" aria-label={t("Principal")}>
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>{t("Início")}</button>
             <button type="button" onClick={irParaBusca}>{t("Buscar")}</button>
-            <button type="button" className={soFavoritos ? "ativo" : ""} aria-pressed={soFavoritos} onClick={() => { onFavoritos?.(); irParaBusca(); }}>
+            <button type="button" className={soFavoritos ? "ativo" : ""} aria-pressed={soFavoritos} onClick={() => { onFavoritos(); irParaBusca(); }}>
               ♥ {t("Favoritos")} <em>{favoritos}</em>
             </button>
             <button type="button" onClick={onAleatorio}>{t("Aleatório")}</button>

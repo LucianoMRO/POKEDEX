@@ -1,8 +1,10 @@
+// Barra de busca e filtros: texto, geração, ordenação, favoritos, aleatório e chips de tipo.
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { corDoTipo, GERACOES, TIPO_PT, TIPOS } from "../constantes";
 import { useT } from "../i18n";
 import type { Ordem } from "../types";
 
+// Valores atuais dos filtros e as funções que os alteram.
 interface Props {
   busca: string;
   tipo: string;
@@ -21,6 +23,7 @@ interface Props {
   onLimpar: () => void;
 }
 
+// Desenha os campos de filtro; a busca por texto só vale ao clicar em "Buscar" ou apertar Enter.
 export default function Filtros(p: Props) {
   const t = useT();
   // texto digitado no campo (só vira busca ao clicar em "Buscar" ou apertar Enter)

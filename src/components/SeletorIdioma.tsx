@@ -1,12 +1,15 @@
+// Caixa de seleção de idioma do site (lista da API, com lista de reserva).
 import { useEffect, useMemo, useState } from "react";
 import { useT } from "../i18n";
 import { carregarIdiomas, idiomasReserva, rotuloIdioma, type Idioma } from "../idiomas";
 
+// Idioma atual e função para trocar.
 interface Props {
   idioma: string;
   onIdioma: (codigo: string) => void;
 }
 
+// Carrega os idiomas e mostra o seletor ordenado por nome.
 export default function SeletorIdioma({ idioma, onIdioma }: Props) {
   const t = useT();
   const [idiomas, setIdiomas] = useState<Idioma[]>(() => idiomasReserva());

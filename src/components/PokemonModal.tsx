@@ -1,3 +1,5 @@
+// Janela de detalhes de um Pokémon: arte (normal/shiny), grito, descrição, medidas, habilidades,
+// estatísticas, fraquezas/resistências, linha de evolução e navegação anterior/próximo.
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { imagens, precarregarDetalhe, TOTAL_POKEMON } from "../api";
 import {
@@ -16,6 +18,7 @@ import ArvoreEvolucao from "./ArvoreEvolucao";
 import Imagem from "./Imagem";
 import TipoBadge from "./TipoBadge";
 
+// Pokémon aberto, nomes para navegação, dados de tipos e funções de fechar/navegar/favoritar.
 interface Props {
   id: number;
   nomes: Map<number, string>;
@@ -27,16 +30,19 @@ interface Props {
   onAlternarFavorito: (id: number) => void;
 }
 
+// Toca o grito do Pokémon.
 function tocarGrito(url: string) {
   const audio = new Audio(url);
   audio.volume = 0.5;
   audio.play().catch(() => undefined);
 }
 
+// Diz se o Pokémon tem alguma evolução.
 function temEvolucao(no: NoEvolucao): boolean {
   return no.filhos.length > 0;
 }
 
+// Bloco de fraquezas, resistências e imunidades do Pokémon.
 function Efetividade({ detalhe, tipos }: { detalhe: Detalhe; tipos: TipoInfo[] | null }) {
   const t = useT();
   const ef = useMemo(
@@ -72,6 +78,7 @@ function Efetividade({ detalhe, tipos }: { detalhe: Detalhe; tipos: TipoInfo[] |
   );
 }
 
+// Desenha o modal completo e cuida de foco, teclado (← → Esc) e título da aba.
 export default function PokemonModal({
   id,
   nomes,

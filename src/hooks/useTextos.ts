@@ -1,15 +1,20 @@
+// Hook que escolhe a descrição e a categoria do Pokémon no idioma do site:
+// texto oficial da PokéAPI quando existe, senão tradução automática do inglês.
 import { useEffect, useMemo, useState } from "react";
 import { textoNativo, traduzir } from "../traducao";
 import type { Detalhe } from "../types";
 
-export type StatusTexto = "nativo" | "traduzindo" | "traduzido" | "erro";
+// Situação do texto: oficial, traduzindo, traduzido ou erro na tradução.
+type StatusTexto = "nativo" | "traduzindo" | "traduzido" | "erro";
 
+// O que o hook devolve: descrição, categoria e status.
 interface Resultado {
   descricao: string;
   categoria: string;
   status: StatusTexto;
 }
 
+// Devolve descrição e categoria do Pokémon no idioma escolhido, com o status da tradução.
 export function useTextos(detalhe: Detalhe | null, idioma: string): Resultado {
   const nativo = useMemo(
     () => (detalhe ? textoNativo(detalhe.textos, idioma) : null),

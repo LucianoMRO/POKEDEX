@@ -1,5 +1,7 @@
+// Imagem com carregamento suave (fade) e um "?" no lugar caso ela não carregue.
 import { useState } from "react";
 
+// src/alt da imagem, classe opcional e "pixel" para sprites pixelados.
 interface Props {
   src: string;
   alt: string;
@@ -7,6 +9,7 @@ interface Props {
   pixel?: boolean;
 }
 
+// Mostra a imagem; se der erro, mostra o aviso de imagem indisponível.
 export default function Imagem({ src, alt, className, pixel }: Props) {
   const [falhou, setFalhou] = useState<string | null>(null);
   const [carregada, setCarregada] = useState(false);

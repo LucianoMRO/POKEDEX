@@ -1,6 +1,8 @@
+// Cálculo de fraquezas, resistências e imunidades de um Pokémon a partir dos tipos dele.
 import { TIPOS } from "./constantes";
 import type { TipoInfo } from "./types";
 
+// Tipos de ataque agrupados pelo multiplicador de dano que causam (×4, ×2, ×½, ×¼, ×0).
 export interface Efetividade {
   x4: string[];
   x2: string[];
@@ -9,6 +11,7 @@ export interface Efetividade {
   x0: string[];
 }
 
+// Multiplica o efeito de cada tipo atacante contra cada tipo do Pokémon e agrupa o resultado.
 export function calcularEfetividade(
   tiposDoPokemon: string[],
   todos: TipoInfo[]

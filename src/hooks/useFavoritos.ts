@@ -1,7 +1,10 @@
+// Hook dos favoritos: guarda os números dos Pokémon favoritados no localStorage.
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+// Chave do localStorage onde os favoritos ficam salvos.
 const CHAVE = "pokedex:favoritos";
 
+// Lê os favoritos salvos (ignora dados inválidos).
 function ler(): number[] {
   try {
     const bruto = localStorage.getItem(CHAVE);
@@ -14,6 +17,7 @@ function ler(): number[] {
   }
 }
 
+// Devolve o conjunto de favoritos e a função "alternar" (favoritar/desfavoritar).
 export function useFavoritos() {
   const [ids, setIds] = useState<number[]>(ler);
 

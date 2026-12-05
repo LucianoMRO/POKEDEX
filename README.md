@@ -11,11 +11,11 @@ Pokédex completa feita com **React + TypeScript + Vite**, consumindo a [PokéAP
 - **Favoritos** salvos no navegador (localStorage)
 - Botão **Aleatório**
 - Página de detalhes (modal) com:
-  - arte oficial, sprites 8-bit (frente/costas), versão **shiny** e **grito**
+  - arte oficial, versão **shiny** e **grito**
   - descrição, categoria, altura, peso, geração, habilidades (incluindo ocultas)
   - estatísticas base com barras e total
   - **fraquezas, resistências e imunidades** calculadas pelos tipos
-  - **linha de evolução** completa (inclusive ramificada) com requisitos
+  - **linha de evolução** completa (inclusive ramificada) com requisitos, clicável
   - navegação anterior/próximo (setas do teclado), `Esc` para fechar
 - Link compartilhável por Pokémon (`#/pokemon/25`) e botão voltar do navegador funcionando
 - Cache local da lista e dos tipos para carregar rápido nas próximas visitas
@@ -38,13 +38,22 @@ Outros comandos: `npm run build`, `npm run preview`, `npm run lint`.
 
 ```
 src/
+├── main.tsx          # ponto de entrada: monta o <App /> e carrega os estilos globais
+├── App.tsx           # tela principal: filtros, grade, modal e rodapé
 ├── api.ts            # chamadas à PokéAPI, cache e montagem dos dados
+├── types.ts          # tipos TypeScript compartilhados
 ├── constantes.ts     # tipos, cores, gerações e formatadores
 ├── efetividade.ts    # cálculo de fraquezas/resistências
 ├── router.ts         # rota por hash (#/pokemon/ID)
-├── hooks/            # useDados (lista, tipos, detalhe) e useFavoritos
-└── components/       # Topo, Filtros, PokemonCard, PokemonModal, ...
+├── i18n.ts           # idioma do site e função t() de tradução da interface
+├── idiomas.ts        # lista de idiomas do seletor
+├── traducao.ts       # tradução automática (MyMemory/Google) com cache
+├── hooks/            # useDados (lista, tipos, detalhe), useFavoritos e useTextos
+├── components/       # Topo, Filtros, PokemonCard, PokemonModal, ArvoreEvolucao, ...
+└── *.css             # index.css (base), App.css (componentes), game.css (tema videogame)
 ```
+
+Cada arquivo começa com um comentário explicando o que há dentro, e cada função/trecho tem um comentário logo acima.
 
 ## Como a API foi utilizada
 

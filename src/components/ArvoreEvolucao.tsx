@@ -1,3 +1,4 @@
+// Árvore da linha de evolução (inclui evoluções ramificadas), clicável para trocar de Pokémon.
 import { imagens } from "../api";
 import { formatarNome, formatarNumero } from "../constantes";
 import type { NoEvolucao } from "../types";
@@ -15,12 +16,14 @@ function requisitoTraduzido(requisito: string, t: ReturnType<typeof useT>): stri
     .join(" · ");
 }
 
+// Nó da árvore, Pokémon aberto agora e função de abrir outro.
 interface Props {
   no: NoEvolucao;
   atualId: number;
   onAbrir: (id: number) => void;
 }
 
+// Desenha o Pokémon do nó e, de forma recursiva, as evoluções dele.
 export default function ArvoreEvolucao({ no, atualId, onAbrir }: Props) {
   const t = useT();
 

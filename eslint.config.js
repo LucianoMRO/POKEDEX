@@ -1,3 +1,4 @@
+// Regras do ESLint (npm run lint): JavaScript/TypeScript recomendados + regras de hooks do React.
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'

@@ -17,6 +17,7 @@ const NATIVOS: Record<string, string[]> = {
   "zh-TW": ["zh-Hant"],
 };
 
+// Devolve o texto oficial da PokéAPI no idioma escolhido, se existir.
 export function textoNativo(
   textos: Record<string, TextosIdioma>,
   idioma: string
@@ -27,6 +28,7 @@ export function textoNativo(
   return null;
 }
 
+// Troca entidades HTML (&amp;, &quot;...) pelos caracteres reais.
 function decodificar(texto: string): string {
   return texto
     .replace(/&#39;|&apos;/g, "'")
@@ -36,6 +38,7 @@ function decodificar(texto: string): string {
     .replace(/&amp;/g, "&");
 }
 
+// Traduz um texto usando a API MyMemory.
 async function viaMyMemory(texto: string, destino: string, origem: string): Promise<string> {
   const par = `${origem === "auto" ? "Autodetect" : origem}|${destino}`;
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=${encodeURIComponent(par)}`;
@@ -51,6 +54,7 @@ async function viaMyMemory(texto: string, destino: string, origem: string): Prom
   return decodificar(traduzido);
 }
 
+// Traduz um texto usando o Google Translate.
 async function viaGoogle(texto: string, destino: string, origem: string): Promise<string> {
   const tl = destino === "pt-BR" ? "pt" : destino;
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${origem}&tl=${tl}&dt=t&q=${encodeURIComponent(texto)}`;
@@ -62,6 +66,7 @@ async function viaGoogle(texto: string, destino: string, origem: string): Promis
   return traduzido;
 }
 
+// Traduz um texto tentando um serviço e, se falhar, o outro.
 async function traduzirUnico(
   texto: string,
   destino: string,
@@ -78,8 +83,10 @@ async function traduzirUnico(
 
 /* ---------- descrições (com cache por Pokémon) ---------- */
 
+// Cache em memória das descrições já traduzidas.
 const memoria = new Map<string, string>();
 
+// Traduz a descrição/categoria de um Pokémon do inglês e guarda no cache do navegador.
 export async function traduzir(chave: string, texto: string, destino: string): Promise<string> {
   if (!texto) return texto;
   const id = `pokedex:v1:trad:${destino}:${chave}`;
@@ -100,8 +107,10 @@ export async function traduzir(chave: string, texto: string, destino: string): P
 
 /* ---------- interface (em lotes) ---------- */
 
+// Padrão dos marcadores {0}, {1}... das frases da interface.
 const TOKEN = /\{\s*(\d+)\s*\}/g;
 
+// Lista os marcadores de uma frase (para conferir se a tradução manteve todos).
 function tokens(texto: string): string {
   return (texto.match(/\{\d+\}/g) ?? []).sort().join();
 }

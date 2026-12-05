@@ -1,3 +1,6 @@
+/* Tema "interface de videogame" aplicado por cima do App.css (carrega depois, então sobrescreve):
+   botões de console, cartões de cartucho, modal estilo RPG, scanlines CRT, header do site e fundo vermelho de Pokébolas. */
+
 /* ===== Tema "interface de videogame" ===== */
 :root {
   --pixel: var(--fonte-pixel);

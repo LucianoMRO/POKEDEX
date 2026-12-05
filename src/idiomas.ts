@@ -1,5 +1,6 @@
 // Lista de idiomas (vinda de uma API, com lista embutida como reserva) e nomes via Intl.DisplayNames.
 
+// Um idioma da lista: código e, opcionalmente, o nome em inglês vindo da API.
 export interface Idioma {
   codigo: string; // BCP-47: pt-BR, zh-CN, ja...
   nomeApi?: string; // nome em inglês vindo da API (usado só se o navegador não souber o nome)
@@ -20,9 +21,12 @@ const NORMALIZAR: Record<string, string> = {
   pt: "pt-BR",
 };
 
+// API que fornece a lista de idiomas.
 const URL_IDIOMAS = "https://lingva.ml/api/v1/languages/target";
+// Validade do cache da lista de idiomas: 7 dias.
 const SETE_DIAS = 1000 * 60 * 60 * 24 * 7;
 
+// Nome de um idioma escrito em outro idioma (via Intl.DisplayNames).
 function nomeDoIdioma(codigo: string, alvo: string): string | null {
   try {
     const nome = new Intl.DisplayNames([alvo], { type: "language" }).of(codigo);
@@ -39,10 +43,12 @@ export function rotuloIdioma(item: Idioma, idiomaDoSite: string): string {
   return nativo && nativo.toLowerCase() !== local.toLowerCase() ? `${nativo} — ${local}` : local;
 }
 
+// Lista embutida usada quando a API de idiomas não responde.
 export function idiomasReserva(): Idioma[] {
   return CODIGOS_RESERVA.map((codigo) => ({ codigo }));
 }
 
+// Carrega a lista de idiomas (cache → API → lista de reserva).
 export async function carregarIdiomas(): Promise<Idioma[]> {
   try {
     const bruto = localStorage.getItem("pokedex:v2:idiomas");

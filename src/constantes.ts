@@ -1,5 +1,7 @@
+// Dados fixos do app: lista de tipos, nomes em português, cores, gerações e funções de formatação.
 import type { CSSProperties } from "react";
 
+// Os 18 tipos (nomes da PokéAPI), usados para buscar relações de dano e montar os filtros.
 export const TIPOS: string[] = [
   "normal",
   "fire",
@@ -21,6 +23,7 @@ export const TIPOS: string[] = [
   "fairy",
 ];
 
+// Nome de cada tipo em português.
 export const TIPO_PT: Record<string, string> = {
   normal: "Normal",
   fire: "Fogo",
@@ -42,7 +45,8 @@ export const TIPO_PT: Record<string, string> = {
   fairy: "Fada",
 };
 
-export const TIPO_COR: Record<string, string> = {
+// Cor de cada tipo (badges, cartões e filtros).
+const TIPO_COR: Record<string, string> = {
   normal: "#a8a77a",
   fire: "#ee8130",
   water: "#6390f0",
@@ -63,6 +67,7 @@ export const TIPO_COR: Record<string, string> = {
   fairy: "#d685ad",
 };
 
+// Nome de cada estatística base em português.
 export const STAT_PT: Record<string, string> = {
   hp: "HP",
   attack: "Ataque",
@@ -72,13 +77,15 @@ export const STAT_PT: Record<string, string> = {
   speed: "Velocidade",
 };
 
-export interface Geracao {
+// Uma geração: número, região e faixa de números de Pokémon.
+interface Geracao {
   numero: number;
   regiao: string;
   de: number;
   ate: number;
 }
 
+// As 9 gerações com a faixa de números (de/até) de cada uma.
 export const GERACOES: Geracao[] = [
   { numero: 1, regiao: "Kanto", de: 1, ate: 151 },
   { numero: 2, regiao: "Johto", de: 152, ate: 251 },
@@ -91,14 +98,17 @@ export const GERACOES: Geracao[] = [
   { numero: 9, regiao: "Paldea", de: 906, ate: 1025 },
 ];
 
+// Descobre a geração de um Pokémon pelo número.
 export function geracaoDoId(id: number): Geracao | undefined {
   return GERACOES.find((g) => id >= g.de && id <= g.ate);
 }
 
+// Cor do tipo; usa roxo se o tipo for desconhecido.
 export function corDoTipo(tipo: string | undefined): string {
   return (tipo && TIPO_COR[tipo]) || "#8b5cf6";
 }
 
+// Variáveis CSS --cor e --cor2 (1º e 2º tipo) que colorem cartões e modal.
 export function estiloTipos(tipos: string[] | undefined): CSSProperties {
   const primeiro = tipos?.[0];
   const segundo = tipos?.[1] ?? primeiro;
@@ -108,6 +118,7 @@ export function estiloTipos(tipos: string[] | undefined): CSSProperties {
   } as CSSProperties;
 }
 
+// Nomes que mantêm o hífen ao formatar (ex.: Ho-Oh).
 const MANTER_HIFEN = new Set([
   "ho-oh",
   "porygon-z",
@@ -120,10 +131,12 @@ const MANTER_HIFEN = new Set([
   "chi-yu",
 ]);
 
+// Coloca a primeira letra em maiúscula.
 function capitalizar(parte: string): string {
   return parte.charAt(0).toUpperCase() + parte.slice(1);
 }
 
+// Transforma "mr-mime" em "Mr Mime" (com exceções como Ho-Oh e Nidoran ♀/♂).
 export function formatarNome(nome: string): string {
   if (nome === "nidoran-f") return "Nidoran ♀";
   if (nome === "nidoran-m") return "Nidoran ♂";
@@ -132,10 +145,12 @@ export function formatarNome(nome: string): string {
   return nome.split("-").map(capitalizar).join(separador);
 }
 
+// Transforma 25 em "#025".
 export function formatarNumero(id: number): string {
   return `#${String(id).padStart(3, "0")}`;
 }
 
+// Prepara o texto da busca: minúsculas, sem acentos, sem "#" e sem espaços nas pontas.
 export function normalizarBusca(texto: string): string {
   return texto
     .toLowerCase()
