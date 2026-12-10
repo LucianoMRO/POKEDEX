@@ -30,6 +30,6 @@ Cada biblioteca mantém seus próprios direitos autorais e condições de licen�
 
 ## Código original da aplicação
 
-Código original da interface e integração: **© 2026 Luciano (@LucianoMRO)** · Avança Tech / Desenvolvimento Full Stack. Este aviso não abrange bibliotecas, fontes, marcas, dados ou imagens de terceiros.
+Código original da interface e integração: **© 2026 Luciano (@LucianoMRO)** · Avança Tech / Desenvolvimento Full Stack. Este aviso não abrange  marcas, dados ou imagens de terceiros.
 
 GitHub: https://github.com/LucianoMRO
