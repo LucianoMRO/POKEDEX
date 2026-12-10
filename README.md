@@ -16,7 +16,6 @@ As tecnologias utilizadas atendem ao enunciado da atividade: **React, TypeScript
 
 ## Funcionalidades do projeto
 
-A organização abaixo segue o documento **Pokedex_Versao_do_Estudante.pdf**. Os requisitos da atividade, os desafios opcionais propostos no PDF e as personalizações desenvolvidas além do enunciado estão separados para facilitar a avaliação.
 
 ### 1. Requisitos obrigatórios
 
@@ -56,19 +55,11 @@ Recursos adicionais desenvolvidos para ampliar a experiência da Pokédex, além
 
 > **Observação:** os itens desta terceira seção são personalizações adicionais do projeto. Eles não substituem os requisitos obrigatórios nem os desafios extras definidos no PDF.
 
-## Como executar
 
-Requisito: [Node.js](https://nodejs.org/) 18 ou superior.
-
-```bash
-npm install     # instala as dependências
-npm run dev     # inicia em http://localhost:5173
-npm run build   # gera a versão de produção na pasta dist
-```
 
 ## Publicação
 
-O projeto está publicado na **Vercel**. Para gerar uma nova versão, execute `npm run build`; a pasta de saída do Vite é `dist`.
+O projeto está publicado na **Vercel**. 
 
 ## Como a API foi utilizada
 
