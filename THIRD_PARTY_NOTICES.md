@@ -31,17 +31,10 @@ Sprites e imagens são carregados dos endpoints da PokéAPI e do repositório ht
 - Fonte: https://fonts.google.com/specimen/Press+Start+2P
 - Licença: https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/OFL.txt
 
-## Bibliotecas e ferramentas
 
-- React e React DOM — licença MIT: https://github.com/facebook/react/blob/main/LICENSE
-- Vite — licença MIT: https://github.com/vitejs/vite/blob/main/LICENSE.md
-- @vitejs/plugin-react — licença MIT: https://github.com/vitejs/vite-plugin-react/blob/main/LICENSE
-- TypeScript — licença Apache 2.0: https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt
-
-Cada biblioteca mantém seus próprios direitos autorais e condições de licença. As dependências transitivas também mantêm os avisos e licenças de seus respectivos autores e mantenedores.
 
 ## Código original da aplicação
 
-Código original da interface e integração: **© 2026 Luciano (@LucianoMRO)** · Avança Tech / Desenvolvimento Full Stack. Este aviso não abrange bibliotecas, fontes, marcas, dados ou imagens de terceiros.
+Código original da interface e integração: **© 2026 Luciano (@LucianoMRO)** · Avança Tech / Desenvolvimento Full Stack. Este aviso não abrange fontes, marcas, dados ou imagens de terceiros.
 
 GitHub: https://github.com/LucianoMRO
