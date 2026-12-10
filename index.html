@@ -1,28 +1,18 @@
 <!doctype html>
-<!-- Página única do app: define título, descrição, ícone e fontes (Inter e Press Start 2P);
-     o React desenha tudo dentro de <div id="root"> a partir de src/main.tsx. -->
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/pokedex.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070a16" />
-    <meta
-      name="description"
-      content="Pokédex completa: busque, filtre por tipo e geração, veja estatísticas, fraquezas e evoluções de todos os Pokémon."
-    />
-    <meta property="og:title" content="Pokédex | Explore o mundo Pokémon" />
-    <meta property="og:description" content="Todos os Pokémon com estatísticas, fraquezas e evoluções." />
+    <meta name="description" content="Pokédex: pesquise Pokémon por nome ou número usando a PokéAPI." />
+    <link rel="icon" type="image/svg+xml" href="/pokeball.svg" />
+    <!-- Fonte pixel (8-bit) usada no logo, nome e números -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap"
-      rel="stylesheet"
-    />
-    <title>Pokédex | Explore o mundo Pokémon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+    <title>Pokédex</title>
   </head>
-
   <body>
+    <!-- O React monta toda a aplicação dentro desta div -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

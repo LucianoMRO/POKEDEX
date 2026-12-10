@@ -1,8 +1,7 @@
-// Configuração do Vite (servidor de desenvolvimento e build): só ativa o plugin do React.
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
-// https://vite.dev/config/
+// Configuração do Vite: apenas ativa o suporte ao React.
 export default defineConfig({
   plugins: [react()],
-})
+});

@@ -1,143 +1,140 @@
-// Cartão de um Pokémon na grade: arte, número, nome, tipos e botão de favorito, com efeitos ao passar o mouse.
-import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { imagens } from "../api";
-import { origemCard } from "../router";
-import { estiloTipos, formatarNome, formatarNumero } from "../constantes";
-import { useT } from "../i18n";
-import Imagem from "./Imagem";
-import Particulas from "./Particulas";
-import TipoBadge from "./TipoBadge";
+import { useState } from "react";
+import type { CSSProperties } from "react";
+import type { Pokemon } from "../types";
+import { getTypeInfo } from "../typeInfo";
+import { isAlternateForm } from "../services/pokeapi";
+import EvolutionChain from "./EvolutionChain";
 
-// Dados do Pokémon e funções de abrir o modal e favoritar.
-interface Props {
-  id: number;
-  indice: number;
-  nome: string;
-  tipos: string[] | undefined;
-  favorito: boolean;
-  visto: boolean;
-  onAbrir: (id: number) => void;
-  onAlternar: (id: number) => void;
+// Propriedades recebidas do App.
+interface PokemonCardProps {
+  pokemon: Pokemon;
+  // Indica uma troca em andamento sem desmontar o card atual.
+  loading: boolean;
+  // Buscam o Pokémon de número anterior / seguinte.
+  onPrevious: () => void;
+  onNext: () => void;
+  // Abre outro Pokémon (usado ao clicar em uma evolução).
+  onSelect: (name: string) => void;
 }
 
-// Variáveis CSS que seguem o mouse (inclinação, brilho e paralaxe).
-const VARIAVEIS_MOUSE = ["--mx", "--my", "--px", "--py", "--rx", "--ry"];
-// Inclinação 3D máxima do cartão, em graus.
-const INCLINACAO = 14; // graus máximos de inclinação 3D
+// Nomes das estatísticas da API traduzidos para exibição.
+const STAT_LABELS: Record<string, string> = {
+  hp: "HP",
+  attack: "Ataque",
+  defense: "Defesa",
+  "special-attack": "Atq. Esp.",
+  "special-defense": "Def. Esp.",
+  speed: "Velocidade",
+};
 
-// Desenha o cartão; o efeito do mouse muda variáveis CSS direto no elemento (sem re-render).
-function PokemonCard({ id, indice, nome, tipos, favorito, visto, onAbrir, onAlternar }: Props) {
-  const t = useT();
-  const nomeFormatado = formatarNome(nome);
-  const ref = useRef<HTMLLIElement>(null);
-  const quadro = useRef<number | null>(null);
-  const ponto = useRef({ x: 0, y: 0 });
-  const [ativo, setAtivo] = useState(false); // faíscas só existem enquanto o mouse está em cima
+// Maior valor base possível de uma estatística; usado para calcular a largura das barras.
+const MAX_STAT = 255;
 
-  useEffect(
-    () => () => {
-      if (quadro.current !== null) cancelAnimationFrame(quadro.current);
-    },
-    []
-  );
+// Converte medidas da API (decímetros/hectogramas) para metros/quilos no formato brasileiro.
+const formatMeasure = (value: number) => (value / 10).toLocaleString("pt-BR");
 
-  // Segue o mouse: inclinação 3D, brilho e paralaxe (no máximo 1 atualização por quadro, sem re-render).
-  function aplicar() {
-    quadro.current = null;
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const x = (ponto.current.x - r.left) / r.width;
-    const y = (ponto.current.y - r.top) / r.height;
-    el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
-    el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
-    el.style.setProperty("--px", ((x - 0.5) * 2).toFixed(3));
-    el.style.setProperty("--py", ((y - 0.5) * 2).toFixed(3));
-    el.style.setProperty("--rx", `${((0.5 - y) * INCLINACAO).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${((x - 0.5) * INCLINACAO).toFixed(2)}deg`);
-  }
+// Mostra todos os dados de um Pokémon: imagem, nome, número, tipos, medidas, habilidades e estatísticas.
+export default function PokemonCard({ pokemon, loading, onPrevious, onNext, onSelect }: PokemonCardProps) {
+  // Controla se a imagem exibida é a versão Shiny.
+  const [shiny, setShiny] = useState(false);
 
-  function entrar(e: PointerEvent<HTMLLIElement>) {
-    if (e.pointerType === "mouse") setAtivo(true);
-  }
+  // Imagem oficial (com alternativa para o sprite simples caso não exista).
+  const artwork = pokemon.sprites.other?.["official-artwork"];
+  const normalImage = artwork?.front_default ?? pokemon.sprites.front_default;
+  const shinyImage = artwork?.front_shiny ?? pokemon.sprites.front_shiny;
+  const image = shiny && shinyImage ? shinyImage : normalImage;
 
-  function mover(e: PointerEvent<HTMLLIElement>) {
-    if (e.pointerType !== "mouse") return;
-    ponto.current = { x: e.clientX, y: e.clientY };
-    if (quadro.current === null) quadro.current = requestAnimationFrame(aplicar);
-  }
+  // Formas alternativas (mega, Gmax, bonés...) são identificadas como tal.
+  const isForm = isAlternateForm(pokemon.id);
 
-  function sair() {
-    if (quadro.current !== null) {
-      cancelAnimationFrame(quadro.current);
-      quadro.current = null;
-    }
-    setAtivo(false);
-    const el = ref.current;
-    if (!el) return;
-    VARIAVEIS_MOUSE.forEach((v) => el.style.removeProperty(v));
-  }
-
-  // Clique: o Pokémon "fala" (grito), guarda de onde o card saiu e abre o modal.
-  function abrirCard() {
-    const voz = new Audio(imagens.grito(id));
-    voz.volume = 0.6;
-    voz.play().catch(() => undefined);
-    origemCard.rect = ref.current?.getBoundingClientRect() ?? null;
-    onAbrir(id);
-  }
-
-  const estilo = {
-    ...estiloTipos(tipos),
-    "--atraso": `${(indice % 12) * 45}ms`,
-  } as CSSProperties;
+  // A cor de destaque da interface é a cor do primeiro tipo do Pokémon.
+  const accent = getTypeInfo(pokemon.types[0]?.type.name ?? "").color;
 
   return (
-    <li
-      ref={ref}
-      className="card"
-      style={estilo}
-      onPointerEnter={entrar}
-      onPointerMove={mover}
-      onPointerLeave={sair}
-    >
-      <button
-        type="button"
-        className="card-abrir"
-        onClick={abrirCard}
-        aria-label={t("Ver detalhes de {0}, {1}", nomeFormatado, formatarNumero(id))}
-      >
-        <span className="card-numero">{formatarNumero(id)}</span>
-        <span className={visto ? "card-visto" : "card-novo"} aria-hidden="true">{visto ? "●" : "✦"}</span>
-        <Imagem className="card-imagem" src={imagens.arte(id)} alt="" />
-        <span className="card-nome">{nomeFormatado}</span>
-        <span className="card-tipos">
-          {tipos ? (
-            tipos.map((t) => <TipoBadge key={t} tipo={t} pequeno />)
-          ) : (
-            <span className="tipo-espaco" />
-          )}
+    <article className="card" aria-busy={loading} style={{ "--accent": accent } as CSSProperties}>
+      <div className="card-top">
+        <span className={isForm ? "number form" : "number"}>
+          {isForm ? "Forma alternativa" : `#${String(pokemon.id).padStart(3, "0")}`}
         </span>
-      </button>
+        <span className={`card-updating${loading ? " is-active" : ""}`} role="status" aria-live="polite">
+          {loading && <><span className="mini-spinner" aria-hidden="true" /> Atualizando...</>}
+        </span>
+        <button type="button" className="shiny-button" onClick={() => setShiny(!shiny)} disabled={!shinyImage}>
+          {shiny ? "Ver normal" : "Ver Shiny"}
+        </button>
+      </div>
 
-      <button
-        type="button"
-        className={`card-fav ${favorito ? "ativo" : ""}`}
-        aria-pressed={favorito}
-        aria-label={
-          favorito
-            ? t("Remover {0} dos favoritos", nomeFormatado)
-            : t("Adicionar {0} aos favoritos", nomeFormatado)
-        }
-        onClick={() => onAlternar(id)}
-      >
-        {favorito ? "♥" : "♡"}
-      </button>
+      <div>
+        <div className="screen">
+          {image ? <img src={image} alt={`Imagem de ${pokemon.name}`} /> : <p>Sem imagem</p>}
+        </div>
+        <h2 className="name">{pokemon.name}</h2>
+        {isForm && (
+          <p className="form-note">
+            Variação de <strong>{pokemon.species.name.replace(/-/g, " ")}</strong>
+          </p>
+        )}
+        <ul className="types">
+          {pokemon.types.map(({ type }) => {
+            const info = getTypeInfo(type.name);
+            return (
+              <li key={type.name} className="type" style={{ background: info.color }}>
+                {info.label}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
 
-      {ativo && <Particulas tipo={tipos?.[0]} n={14} />}
-    </li>
+      <div>
+        <dl className="info">
+          <div>
+            <dt>Altura</dt>
+            <dd>{formatMeasure(pokemon.height)} m</dd>
+          </div>
+          <div>
+            <dt>Peso</dt>
+            <dd>{formatMeasure(pokemon.weight)} kg</dd>
+          </div>
+        </dl>
+
+        <h3 className="section-title">Habilidades</h3>
+        <ul className="abilities">
+          {pokemon.abilities.map(({ ability, is_hidden }) => (
+            <li key={ability.name} className="ability">
+              {ability.name.replace(/-/g, " ")}
+              {is_hidden && " (oculta)"}
+            </li>
+          ))}
+        </ul>
+
+        <h3 className="section-title">Estatísticas</h3>
+        <ul className="stats">
+          {pokemon.stats.map(({ stat, base_stat }) => (
+            <li key={stat.name} className="stat">
+              <span>{STAT_LABELS[stat.name] ?? stat.name}</span>
+              <strong>{base_stat}</strong>
+              <div className="bar">
+                <div className="bar-fill" style={{ width: `${Math.min((base_stat / MAX_STAT) * 100, 100)}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <section className="evolutions">
+        <h3 className="section-title">Evoluções</h3>
+        <EvolutionChain speciesUrl={pokemon.species.url} currentName={pokemon.species.name} onSelect={onSelect} />
+      </section>
+
+      <nav className="pager">
+        <button type="button" onClick={onPrevious} disabled={pokemon.id <= 1}>
+          Anterior
+        </button>
+        <button type="button" onClick={onNext}>
+          Próximo
+        </button>
+      </nav>
+    </article>
   );
 }
-
-// Memoizado: o cartão só redesenha se seus dados mudarem.
-export default memo(PokemonCard);

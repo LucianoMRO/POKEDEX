@@ -1,58 +1,28 @@
-// Tipos TypeScript compartilhados pelo app (formato dos dados da PokéAPI já tratados em api.ts).
-// Item da lista geral: só número e nome (usado na grade e na busca).
-export interface PokemonResumo {
+// Formato (parcial) do JSON devolvido por https://pokeapi.co/api/v2/pokemon/{nome ou id}.
+// Só tipamos os campos que a aplicação realmente usa.
+export interface Pokemon {
   id: number;
   name: string;
-}
-
-// Um tipo (fogo, água...) e de quais tipos ele leva dano dobrado, pela metade ou nenhum.
-export interface TipoInfo {
-  name: string;
-  doubleFrom: string[];
-  halfFrom: string[];
-  noFrom: string[];
-}
-
-// Todos os tipos + o(s) tipo(s) de cada Pokémon, por número (usado no filtro por tipo).
-export interface DadosTipos {
-  tipos: TipoInfo[];
-  porPokemon: Record<number, string[]>;
-}
-
-// Um Pokémon na árvore de evolução, com o requisito para evoluir e as evoluções seguintes (filhos).
-export interface NoEvolucao {
-  id: number;
-  name: string;
-  requisito: string;
-  filhos: NoEvolucao[];
-}
-
-// Descrição e categoria de um Pokémon em um idioma.
-export interface TextosIdioma {
-  descricao: string;
-  categoria: string;
-}
-
-// Tudo que o modal mostra de um Pokémon: medidas, tipos, habilidades, stats, grito, textos e evolução.
-export interface Detalhe {
-  id: number;
-  name: string;
+  // Espécie do Pokémon: a URL leva até a cadeia de evolução.
+  species: { name: string; url: string };
+  // Altura em decímetros (divida por 10 para obter metros).
   height: number;
+  // Peso em hectogramas (divida por 10 para obter quilos).
   weight: number;
-  experienciaBase: number | null;
-  taxaCaptura: number;
-  types: string[];
-  habilidades: { name: string; oculta: boolean }[];
-  stats: { name: string; value: number }[];
-  grito: string | null;
-  descricao: string;
-  categoria: string;
-  textos: Record<string, TextosIdioma>;
-  lendario: boolean;
-  mitico: boolean;
-  bebe: boolean;
-  evolucao: NoEvolucao;
+  types: { slot: number; type: { name: string } }[];
+  abilities: { ability: { name: string }; is_hidden: boolean }[];
+  stats: { base_stat: number; stat: { name: string } }[];
+  sprites: {
+    front_default: string | null;
+    front_shiny: string | null;
+    other?: {
+      "official-artwork"?: { front_default: string | null; front_shiny: string | null };
+    };
+  };
 }
 
-// Opções de ordenação da grade.
-export type Ordem = "numero" | "numero-desc" | "nome" | "nome-desc";
+// Item das listas (todos os Pokémon e evoluções): nome e número.
+export interface PokemonListItem {
+  id: number;
+  name: string;
+}
