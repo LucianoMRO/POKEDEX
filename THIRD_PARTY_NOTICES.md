@@ -24,19 +24,7 @@ As licenças acima se referem ao software e ao repositório de dados da PokéAPI
 
 Sprites e imagens são carregados dos endpoints da PokéAPI e do repositório https://github.com/PokeAPI/sprites. Esse repositório reúne arquivos de diferentes jogos e registra contribuições de terceiros em alguns conjuntos. Não se declara que todos os arquivos de imagem tenham uma licença única ou sejam de domínio público. Os direitos permanecem com os respectivos titulares.
 
-## Fonte tipográfica
 
-**Press Start 2P** — Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), com o nome reservado “Press Start 2P”. Licenciada sob a SIL Open Font License, versão 1.1.
-
-- Fonte: https://fonts.google.com/specimen/Press+Start+2P
-- Licença: https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/OFL.txt
-
-## Bibliotecas e ferramentas
-
-- React e React DOM — licença MIT: https://github.com/facebook/react/blob/main/LICENSE
-- Vite — licença MIT: https://github.com/vitejs/vite/blob/main/LICENSE.md
-- @vitejs/plugin-react — licença MIT: https://github.com/vitejs/vite-plugin-react/blob/main/LICENSE
-- TypeScript — licença Apache 2.0: https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt
 
 Cada biblioteca mantém seus próprios direitos autorais e condições de licença. As dependências transitivas também mantêm os avisos e licenças de seus respectivos autores e mantenedores.
 
