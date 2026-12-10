@@ -15,6 +15,8 @@ interface PokemonCardProps {
   onNext: () => void;
   // Abre outro Pokémon (usado ao clicar em uma evolução).
   onSelect: (name: string) => void;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
 }
 
 // Nomes das estatísticas da API traduzidos para exibição.
@@ -34,7 +36,7 @@ const MAX_STAT = 255;
 const formatMeasure = (value: number) => (value / 10).toLocaleString("pt-BR");
 
 // Mostra todos os dados de um Pokémon: imagem, nome, número, tipos, medidas, habilidades e estatísticas.
-export default function PokemonCard({ pokemon, loading, onPrevious, onNext, onSelect }: PokemonCardProps) {
+export default function PokemonCard({ pokemon, loading, onPrevious, onNext, onSelect, isFavorite, onToggleFavorite }: PokemonCardProps) {
   // Controla se a imagem exibida é a versão Shiny.
   const [shiny, setShiny] = useState(false);
 
@@ -59,9 +61,22 @@ export default function PokemonCard({ pokemon, loading, onPrevious, onNext, onSe
         <span className={`card-updating${loading ? " is-active" : ""}`} role="status" aria-live="polite">
           {loading && <><span className="mini-spinner" aria-hidden="true" /> Atualizando...</>}
         </span>
-        <button type="button" className="shiny-button" onClick={() => setShiny(!shiny)} disabled={!shinyImage}>
-          {shiny ? "Ver normal" : "Ver Shiny"}
-        </button>
+        <div className="card-actions">
+          <button
+            type="button"
+            className={`favorite-toggle detail-favorite${isFavorite ? " is-favorite" : ""}`}
+            onClick={onToggleFavorite}
+            aria-pressed={isFavorite}
+            aria-label={isFavorite ? `Remover ${pokemon.name} dos favoritos` : `Adicionar ${pokemon.name} aos favoritos`}
+            title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+          >
+            <span aria-hidden="true">{isFavorite ? "♥" : "♡"}</span>
+            <span>{isFavorite ? "Favorito" : "Favoritar"}</span>
+          </button>
+          <button type="button" className="shiny-button" onClick={() => setShiny(!shiny)} disabled={!shinyImage}>
+            {shiny ? "Ver normal" : "Ver Shiny"}
+          </button>
+        </div>
       </div>
 
       <div>

@@ -7,17 +7,20 @@ import type { PokemonListItem } from "../types";
 // Propriedades recebidas do App.
 interface PokemonListProps {
   pokemons: PokemonListItem[];
+  favorites: PokemonListItem[];
   loading: boolean;
   error: boolean;
   onSelect: (name: string, element: HTMLButtonElement) => void;
+  onToggleFavorite: (pokemon: PokemonListItem) => void;
+  isFavorite: (id: number) => boolean;
 }
 
 // Quantos Pokémon aparecem por vez.
 const PAGE_SIZE = 30;
 
 // Lista de Pokémon com abas para entradas oficiais/formas e filtro por elemento.
-export default function PokemonList({ pokemons, loading, error, onSelect }: PokemonListProps) {
-  const [showForms, setShowForms] = useState(false);
+export default function PokemonList({ pokemons, favorites, loading, error, onSelect, onToggleFavorite, isFavorite }: PokemonListProps) {
+  const [listMode, setListMode] = useState<"officials" | "forms" | "favorites">("officials");
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [selectedType, setSelectedType] = useState("");
   const [typePokemons, setTypePokemons] = useState<PokemonListItem[] | null>(null);
@@ -44,12 +47,12 @@ export default function PokemonList({ pokemons, loading, error, onSelect }: Poke
 
   const officials = pokemons.filter((p) => !isAlternateForm(p.id));
   const forms = pokemons.filter((p) => isAlternateForm(p.id));
-  const baseList = showForms ? forms : officials;
+  const baseList = listMode === "favorites" ? favorites : listMode === "forms" ? forms : officials;
   const typeIds = typePokemons ? new Set(typePokemons.map((pokemon) => pokemon.id)) : null;
   const shown = selectedType && typeIds ? baseList.filter((pokemon) => typeIds.has(pokemon.id)) : baseList;
 
-  function selectTab(toForms: boolean) {
-    setShowForms(toForms);
+  function selectTab(mode: "officials" | "forms" | "favorites") {
+    setListMode(mode);
     setVisible(PAGE_SIZE);
   }
 
@@ -81,17 +84,20 @@ export default function PokemonList({ pokemons, loading, error, onSelect }: Poke
 
   return (
     <section className="list" id="lista-pokemon">
-      <h2 className="list-title">Todos os Pokémon</h2>
+      <h2 className="list-title">{listMode === "favorites" ? "Meus favoritos" : "Todos os Pokémon"}</h2>
       <div className="tabs">
-        <button type="button" className="tab" aria-pressed={!showForms} onClick={() => selectTab(false)}>
+        <button type="button" className="tab" aria-pressed={listMode === "officials"} onClick={() => selectTab("officials")}>
           Oficiais ({officials.length})
         </button>
-        <button type="button" className="tab" aria-pressed={showForms} onClick={() => selectTab(true)}>
+        <button type="button" className="tab" aria-pressed={listMode === "forms"} onClick={() => selectTab("forms")}>
           Formas alternativas ({forms.length})
+        </button>
+        <button type="button" className="tab favorites-tab" aria-pressed={listMode === "favorites"} onClick={() => selectTab("favorites")}>
+          <span aria-hidden="true">♥</span> Favoritos ({favorites.length})
         </button>
       </div>
 
-      {showForms && (
+      {listMode === "forms" && (
         <p className="muted forms-note">
           Variações de Pokémon oficiais, como megas, formas regionais, Gigantamax (Gmax), bonés e cosplays. A PokéAPI as
           trata como Pokémon à parte, com números a partir de 10001.
@@ -132,7 +138,7 @@ export default function PokemonList({ pokemons, loading, error, onSelect }: Poke
           {shown.length > 0 ? (
             <ul className="grid">
               {shown.slice(0, visible).map(({ id, name }) => (
-                <li key={id}>
+                <li key={id} className="pokemon-list-entry">
                   {(() => {
                     const types = pokemonTypes[id] ?? [];
                     const typeInfos = types.map((type) => getTypeInfo(type));
@@ -146,6 +152,7 @@ export default function PokemonList({ pokemons, loading, error, onSelect }: Poke
                       : undefined;
                     const typeDescription = typeInfos.map((info) => info.label).join(" + ");
                     return (
+                      <>
                       <button
                         type="button"
                         className={types.length > 1 ? "list-item dual-type" : "list-item"}
@@ -174,13 +181,24 @@ export default function PokemonList({ pokemons, loading, error, onSelect }: Poke
                         {types.length > 1 && <span className="list-type-count">TIPO DUPLO</span>}
                         <span className="list-name">{name.replace(/-/g, " ")}</span>
                       </button>
+                      <button
+                        type="button"
+                        className={`favorite-toggle list-favorite${isFavorite(id) ? " is-favorite" : ""}`}
+                        onClick={() => onToggleFavorite({ id, name })}
+                        aria-pressed={isFavorite(id)}
+                        aria-label={isFavorite(id) ? `Remover ${name.replace(/-/g, " ")} dos favoritos` : `Adicionar ${name.replace(/-/g, " ")} aos favoritos`}
+                        title={isFavorite(id) ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                      >
+                        <span aria-hidden="true">{isFavorite(id) ? "♥" : "♡"}</span>
+                      </button>
+                      </>
                     );
                   })()}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="muted empty-filter">Nenhum Pokémon encontrado para esse elemento nesta aba.</p>
+            <p className="muted empty-filter">{listMode === "favorites" ? "Você ainda não favoritou nenhum Pokémon. Use o coração nos cards ou nos detalhes para salvar seus preferidos." : "Nenhum Pokémon encontrado para esse elemento nesta aba."}</p>
           )}
 
           {visible < shown.length && (

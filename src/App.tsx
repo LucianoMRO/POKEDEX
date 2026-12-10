@@ -8,6 +8,7 @@ import CreditsModal from "./components/CreditsModal";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import { useAllPokemon } from "./hooks/useAllPokemon";
+import { useFavorites } from "./hooks/useFavorites";
 import { fetchPokemon, PokemonNotFoundError } from "./services/pokeapi";
 import type { Pokemon } from "./types";
 
@@ -32,6 +33,7 @@ export default function App() {
   const [showCredits, setShowCredits] = useState(false);
   // Lista de todos os Pokémon, carregada uma vez e usada na lista da página e no autocompletar.
   const { pokemons, loading: listLoading, error: listError } = useAllPokemon();
+  const { favorites, toggleFavorite, isFavorite } = useFavorites();
 
   // Busca um Pokémon na API e atualiza os estados conforme o resultado.
   async function search(query: string) {
@@ -148,10 +150,20 @@ export default function App() {
           onPrevious={() => search(String(pokemon.id - 1))}
           onNext={() => search(String(pokemon.id + 1))}
           onSelect={handleEvolutionSelect}
+          isFavorite={isFavorite(pokemon.id)}
+          onToggleFavorite={() => toggleFavorite({ id: pokemon.id, name: pokemon.name })}
         />
       )}
 
-      <PokemonList pokemons={pokemons} loading={listLoading} error={listError} onSelect={handleSelect} />
+      <PokemonList
+        pokemons={pokemons}
+        favorites={favorites}
+        loading={listLoading}
+        error={listError}
+        onSelect={handleSelect}
+        onToggleFavorite={toggleFavorite}
+        isFavorite={isFavorite}
+      />
 
       {showReturnToList && (
         <button

@@ -394,6 +394,9 @@ button:disabled {
 .grid > li {
   min-width: 0;
 }
+.pokemon-list-entry {
+  position: relative;
+}
 
 /* Cards com acabamento mais moderno, mantendo as cores dos tipos. */
 .list-item {
@@ -458,6 +461,65 @@ button:disabled {
 .list-item:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--pokemon-type) 70%, white);
   outline-offset: 4px;
+}
+
+/* Favoritar sem abrir o card; o estado é salvo no LocalStorage. */
+.favorite-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #ffd6e0;
+  background: rgba(22, 12, 43, 0.92);
+  border: 1px solid rgba(255, 190, 210, 0.45);
+  border-radius: 999px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+.favorite-toggle:hover:not(:disabled) {
+  color: #fff;
+  background: #7f1d45;
+  border-color: #fda4af;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+.favorite-toggle.is-favorite {
+  color: #fff;
+  background: linear-gradient(135deg, #be2857, #7f1d45);
+  border-color: #fecdd3;
+}
+.favorite-toggle span:first-child {
+  color: #fb7185;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.list-favorite {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  font-size: 1rem;
+}
+.list-favorite span:first-child {
+  font-size: 1.35rem;
+}
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.detail-favorite {
+  min-height: 38px;
+  padding: 8px 13px;
+  font-size: 0.82rem;
+}
+.detail-favorite span:first-child {
+  font-size: 1.1rem;
 }
 
 .list-number {
@@ -580,6 +642,13 @@ button:disabled {
 .tab[aria-pressed="true"] {
   color: var(--bg);
   background: #c4b5fd;
+}
+.favorites-tab span {
+  color: #fb7185;
+  margin-right: 4px;
+}
+.favorites-tab[aria-pressed="true"] span {
+  color: #9f1239;
 }
 .forms-note {
   margin-bottom: 16px;
