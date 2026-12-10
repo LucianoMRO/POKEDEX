@@ -90,7 +90,7 @@ pokedex/
 ├── tsconfig.json
 ├── vite.config.ts
 ├── THIRD_PARTY_NOTICES.md
-├── docs/                         # captura de tela: screenshot.png
+├── docs/                         # captura de tela: screenshot.png.png
 ├── public/
 │   └── pokeball.svg               # favicon
 └── src/
