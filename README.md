@@ -10,7 +10,7 @@ Pokédex interativa desenvolvida com **React + TypeScript + Vite**, consumindo a
 
 ## Tecnologias
 
-React 18 · TypeScript · Vite · CSS · Fetch API · PokéAPI
+React  · TypeScript · Vite · CSS · Fetch API · PokéAPI
 
 As tecnologias utilizadas atendem ao enunciado da atividade: **React, TypeScript, Vite, CSS, Fetch API e PokéAPI**.
 
