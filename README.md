@@ -10,7 +10,7 @@ Pokédex interativa feita com **React + TypeScript + Vite** que consulta a **[Po
 
 ## Tecnologias
 
-React 18 · TypeScript · Vite · CSS · Fetch API · PokéAPI
+React  · TypeScript · Vite · CSS · Fetch API · PokéAPI
 
 ## Funcionalidades
 
@@ -35,16 +35,6 @@ React 18 · TypeScript · Vite · CSS · Fetch API · PokéAPI
 - [x] Evoluções do Pokémon (clicáveis)
 - [ ] Favoritos (LocalStorage) · [ ] Publicação na Vercel
 
-## Como executar
-
-Requisito: [Node.js](https://nodejs.org/) 18 ou superior.
-
-```bash
-npm install     # instala as dependências
-npm run dev     # inicia em http://localhost:5173
-npm run build   # gera a versão de produção (pasta dist)
-```
-
 ## Como a API foi utilizada
 
 1. **Requisição HTTP.** O arquivo `src/services/pokeapi.ts` usa `fetch` com `async/await` para fazer um `GET` em `https://pokeapi.co/api/v2/pokemon/{nome ou número}`. Exemplo: `.../pokemon/pikachu` ou `.../pokemon/25`. O texto digitado é padronizado (minúsculas, espaços viram hífen) antes de ir para a URL.
@@ -61,30 +51,6 @@ npm run build   # gera a versão de produção (pasta dist)
 6. **Anterior / Próximo.** Fazem uma nova busca com o `id` atual −1 ou +1.
 7. **Evoluções.** O JSON do Pokémon traz `species.url`. A função `fetchEvolutions` consulta essa URL (`/pokemon-species/{id}`), que informa `evolution_chain.url`, e faz uma segunda requisição para a cadeia (`/evolution-chain/{id}`). A cadeia é um JSON aninhado (`chain.evolves_to[]`) percorrido nível a nível; o número de cada evolução é extraído da URL e usado para mostrar o sprite.
 8. **Lista de todos os Pokémon.** `GET /pokemon?limit=100000` devolve o nome e a URL de todos (inclui as formas alternativas, que a API numera a partir de 10001; a função `isAlternateForm` as separa dos oficiais em duas abas). O número sai da URL, e a lista mostra 30 por vez. A mesma lista, carregada uma única vez pelo hook `useAllPokemon`, alimenta o autocompletar: ao digitar, o campo sugere os nomes que começam com o texto.
-
-## Estrutura do projeto
-
-```
-pokedex/
-├── index.html
-├── package.json · tsconfig.json · vite.config.ts
-├── docs/                    # coloque aqui a captura de tela (screenshot.png)
-└── src/
-    ├── main.tsx             # ponto de entrada do React
-    ├── App.tsx              # estado, busca e organização da tela
-    ├── types.ts             # tipos TypeScript do JSON da API
-    ├── typeInfo.ts          # nomes e cores dos tipos (apenas visual)
-    ├── styles.css           # estilos e responsividade
-    ├── services/pokeapi.ts  # requisição à PokéAPI (fetch)
-    ├── hooks/useAllPokemon.ts  # carrega a lista de todos os Pokémon
-    └── components/
-        ├── Landing.tsx         # tela inicial (pokébola que abre)
-        ├── SearchBar.tsx       # campo de pesquisa e botão
-        ├── PokemonCard.tsx     # exibição dos dados do Pokémon
-        ├── EvolutionChain.tsx  # linha evolutiva (clicável)
-        └── PokemonList.tsx     # lista com todos os Pokémon
-```
-
 
 ## Créditos e direitos autorais
 
