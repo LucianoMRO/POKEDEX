@@ -6,7 +6,7 @@ Pokédex interativa desenvolvida com **React + TypeScript + Vite**, consumindo a
 
 ## Captura de tela
 
-![Pokédex funcionando](docs/screenshot.png)
+![Pokédex funcionando](docs/screenshot.png.png)
 
 ## Tecnologias
 
