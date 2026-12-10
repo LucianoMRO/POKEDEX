@@ -24,8 +24,6 @@ As licenças acima se referem ao software e ao repositório de dados da PokéAPI
 
 Sprites e imagens são carregados dos endpoints da PokéAPI e do repositório https://github.com/PokeAPI/sprites. Esse repositório reúne arquivos de diferentes jogos e registra contribuições de terceiros em alguns conjuntos. Não se declara que todos os arquivos de imagem tenham uma licença única ou sejam de domínio público. Os direitos permanecem com os respectivos titulares.
 
-
-
 ## Código original da aplicação
 
 Código original da interface e integração: **© 2026 Luciano (@LucianoMRO)** · Avança Tech / Desenvolvimento Full Stack. Este aviso não abrange  marcas, dados ou imagens de terceiros.
