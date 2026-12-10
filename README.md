@@ -1,6 +1,6 @@
 # Pokédex
 
-Pokédex interativa feita com **React + TypeScript + Vite** que consulta a **[PokéAPI](https://pokeapi.co/docs/v2)** em tempo real. Nenhum dado de Pokémon está escrito no código: tudo vem da API.
+Pokédex interativa feita com **React + TypeScript + Vite** que consulta a **[PokéAPI](https://pokeapi.co/docs/v2)** em tempo real. Nenhum dados de Pokémon está escrito no código: tudo vem da API.
 
 **Autor:** Luciano ([@LucianoMRO](https://github.com/LucianoMRO)) · Avança Tech / Desenvolvimento Full Stack
 
