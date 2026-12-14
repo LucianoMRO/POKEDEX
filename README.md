@@ -1,133 +1,131 @@
 # Pokédex
 
-Pokédex interativa desenvolvida com **React + TypeScript + Vite**, consumindo a **[PokéAPI](https://pokeapi.co/docs/v2)** em tempo real. As informações dos Pokémon são consultadas diretamente na API, sem cadastro manual dos dados no código.
+Pokédex interativa desenvolvida com **React, TypeScript e Vite**. A aplicação consulta os dados dos Pokémon diretamente na **[PokéAPI](https://pokeapi.co/docs/v2)** e apresenta informações, evoluções, formas alternativas, filtros e favoritos.
 
 **Autor:** Luciano ([@LucianoMRO](https://github.com/LucianoMRO)) · Avança Tech / Desenvolvimento Full Stack
 
 ## Captura de tela
 
-![Pokédex funcionando](docs/screenshot.png)
+![Captura de tela da Pokédex](docs/screenshot.png)
 
 ## Tecnologias
 
-React 18 · TypeScript · Vite · CSS · Fetch API · PokéAPI
+- React e React DOM
+- TypeScript
+- Vite
+- CSS
+- Fetch API (`fetch` e `async/await`)
+- PokéAPI
+- LocalStorage do navegador
 
-As tecnologias utilizadas atendem ao enunciado da atividade: **React, TypeScript, Vite, CSS, Fetch API e PokéAPI**.
+## Como a PokéAPI é utilizada
 
-## Funcionalidades do projeto
+As consultas são realizadas em `src/services/pokeapi.ts`:
 
-A organização abaixo segue o documento **Pokedex_Versao_do_Estudante.pdf**. Os requisitos da atividade, os desafios opcionais propostos no PDF e as personalizações desenvolvidas além do enunciado estão separados para facilitar a avaliação.
+1. **Lista de Pokémon:** `fetchAllPokemon()` faz uma requisição `GET` para `/pokemon?limit=100000`. A lista de nomes e URLs alimenta o catálogo e as sugestões da pesquisa; o número de cada entrada é extraído da URL.
+2. **Pesquisa e ficha:** `fetchPokemon()` consulta `/pokemon/{nome-ou-número}`. O texto digitado é convertido para minúsculas e espaços são substituídos por hífens antes da requisição.
+3. **Filtro por elemento:** `fetchPokemonByType()` consulta `/type/{tipo}` para obter os Pokémon associados ao elemento selecionado. `fetchPokemonTypes()` reúne os tipos de cada entrada para colorir os cards e identificar tipos duplos.
+4. **Evoluções:** `fetchEvolutions()` consulta os dados da espécie para obter a URL da cadeia evolutiva e, em seguida, monta suas etapas a partir da resposta da API. As cadeias e suas etapas são mantidas em cache durante a execução da aplicação.
+5. **Exibição dos dados:** a ficha usa os campos de imagem, nome, ID, tipos, habilidades e estatísticas recebidos da API. Altura (decímetros) e peso (hectogramas) são convertidos para metros e quilogramas.
+6. **Erros e carregamento:** as respostas HTTP são verificadas. O status `404` gera o erro `PokemonNotFoundError`; outros erros são tratados como falhas de consulta. A aplicação também controla as requisições para impedir que uma busca antiga substitua o resultado de uma busca mais recente.
 
-### 1. Requisitos obrigatórios
 
-- [x] **Nome e identidade visual da Pokédex.**
-- [x] **Pesquisa por nome ou número**, com campo de texto e botão de busca.
-- [x] **Imagem, nome e número de identificação** do Pokémon pesquisado.
-- [x] **Tipos, altura, peso e habilidades** do Pokémon.
-- [x] **Estatísticas principais:** HP (vida), ataque e defesa. A aplicação também apresenta ataque especial, defesa especial e velocidade.
-- [x] **Carregamento e tratamento de erros**, incluindo mensagem para Pokémon não encontrado.
-- [x] **Interface organizada, personalizada e responsiva**, adaptada a diferentes tamanhos de tela.
+## Funcionalidades atuais
 
-### 2. Desafios extras do enunciado (opcionais)
+### Tela inicial e identidade visual
 
-- [x] **Lista de Pokémon**, com navegação pelos botões Anterior e Próximo na ficha.
-- [x] **Cores da interface conforme o tipo** do Pokémon.
-- [x] **Sistema de favoritos com LocalStorage**, permitindo salvar e remover Pokémon favoritos.
-- [x] **Versão Shiny** e **filtros por tipo/elemento**.
-- [x] **Publicação do projeto na Vercel**.
+- **Tela de abertura com Poké Bola animada:** ao clicar em **Começar** ou **Explorar Pokédex**, os sete Pokémon exibidos no cenário voam em direção à Poké Bola central, que se abre para entrar na aplicação.
+- **Cenário ilustrado:** céu, colinas, grama e área de terra, com Pokémon decorativos no campo. No catálogo, seis Pokémon decorativos são escolhidos aleatoriamente.
+- **Cabeçalho e rodapé personalizados:** navegação entre a Pokédex e os favoritos, atalhos para as áreas do catálogo e acesso aos créditos.
+- **Layout responsivo:** a interface e os controles se adaptam a diferentes larguras de tela.
 
-### 3. Personalizações extras
+### Pesquisa e ficha do Pokémon
 
-Recursos adicionais desenvolvidos para ampliar a experiência da Pokédex, além do que é solicitado no enunciado:
+- **Pesquisa por nome ou número**, com botão de busca.
+- **Sugestões automáticas:** ao digitar o início de um nome, a busca apresenta até oito sugestões. É possível navegar por elas com as setas do teclado, confirmar com Enter ou fechar com Esc.
+- **Ficha de detalhes:** imagem, nome, número de identificação, tipos, altura, peso e habilidades.
+- **Estatísticas em barras:** HP, Ataque, Defesa, Ataque Especial, Defesa Especial e Velocidade.
+- **Alternância para a imagem Shiny**, quando a API disponibiliza essa imagem.
+- **Navegação Anterior e Próximo** para consultar os Pokémon pelos números de identificação.
+- **Cadeia de evoluções clicável:** selecionar uma evolução abre os dados correspondentes. As consultas das cadeias são armazenadas em cache para evitar requisições repetidas.
+- **Tratamento de erros:** mensagens para Pokémon não encontrado e falhas de comunicação com a PokéAPI.
+- **Troca de ficha sem desmontar o cartão atual:** ao consultar outro Pokémon por meio da navegação ou das evoluções, o cartão atual permanece visível durante o carregamento.
 
-- [x] **Tela inicial personalizada**, com uma Poké Bola que se abre ao clicar em Começar e percorre cores dos elementos durante a animação.
-- [x] **Favicon de Poké Bola** na aba do navegador.
-- [x] **Header e footer personalizados**, com navegação para as principais áreas do site.
-- [x] **Autocompletar na pesquisa**, com sugestões de Pokémon enquanto o usuário digita.
-- [x] **Catálogo dividido em abas**, separando Pokémon oficiais, formas alternativas e favoritos.
-- [x] **Formas alternativas**, incluindo variações como formas regionais, Mega Evoluções e outras disponibilizadas pela API.
-- [x] **Cadeia de evoluções clicável**, permitindo selecionar outra evolução diretamente na ficha.
-- [x] **Janela Info**, com explicações sobre tipos, habilidades, medidas, estatísticas e recursos da Pokédex.
-- [x] **Cards personalizados e uniformes**, com destaque visual para o tipo do Pokémon e identificação de Pokémon com tipo duplo por meio de duas cores.
-- [x] **Botão de favoritos em formato de Poké Bola:** aberta quando o Pokémon ainda não foi favoritado e fechada quando está salvo; clicar alterna entre os dois estados.
-- [x] **Botão flutuante para voltar à lista**, restaurando a posição em que o usuário estava navegando.
-- [x] **Troca de evoluções otimizada**, mantendo o Pokémon atual visível durante o carregamento do próximo e reutilizando dados em cache.
-- [x] **Janela de créditos e direitos autorais**, com identificação das fontes de dados, imagens, tipografia, bibliotecas e autoria do código.
+### Catálogo
 
-> **Observação:** os itens desta terceira seção são personalizações adicionais do projeto. Eles não substituem os requisitos obrigatórios nem os desafios extras definidos no PDF.
+- **Duas abas:** Pokémon oficiais e formas alternativas.
+- **Formas alternativas:** inclui variações disponibilizadas pela PokéAPI, como Mega Evoluções, formas regionais e Gigantamax. O código identifica essas entradas pelos IDs acima de `10000`.
+- **Carregamento progressivo:** seis cards aparecem inicialmente; o botão **Carregar mais** acrescenta outros seis.
+- **Filtro por elemento:** permite filtrar por qualquer um dos 18 tipos. Pokémon de tipo duplo também aparecem quando correspondem ao elemento selecionado.
+- **Cards identificados por tipo:** exibem nome, número ou indicação de forma, tipos e cores correspondentes. Pokémon de tipo duplo recebem destaque visual com duas cores.
+- **Acesso aos detalhes:** clicar em um card abre a ficha do Pokémon. Ao fechar a ficha, a lista retorna à posição de rolagem anterior.
+- **Favoritar pelo card:** o ícone de coração permite adicionar ou remover o Pokémon dos favoritos.
 
-## Como executar
+### Favoritos
 
-Requisito: [Node.js](https://nodejs.org/) 18 ou superior.
+- **Página própria de favoritos**, aberta pela navegação do cabeçalho, com a quantidade de Pokémon salvos indicada no menu.
+- **Salvamento no LocalStorage:** os favoritos permanecem no navegador após atualizar ou fechar a página; não é necessário criar uma conta.
+- **Busca por nome ou número** e **filtro por elemento** dentro da página de favoritos.
+- **Carregamento progressivo:** seis favoritos são exibidos inicialmente, com opção de carregar mais.
+- **Ficha dentro da página de favoritos:** é possível abrir um Pokémon, navegar por suas evoluções e removê-lo dos favoritos.
 
-```bash
-npm install     # instala as dependências
-npm run dev     # inicia em http://localhost:5173
-npm run build   # gera a versão de produção na pasta dist
-```
+### Personalizações e navegação
 
-## Publicação
+- **Fundo temático por tipo:** ao abrir a ficha de um Pokémon na Pokédex, o fundo recebe as cores do tipo correspondente. Para Pokémon de tipo duplo, considera as duas cores.
+- **Efeitos elementais animados:** símbolos em SVG representam os tipos do Pokémon. Eles aparecem dos dois lados da tela e, em Pokémon de tipo duplo, são exibidas as formas dos dois elementos.
+- **Botões flutuantes de rolagem:** setas no canto direito permitem subir suavemente até o topo ou descer até o final da página do catálogo.
+- **Restauração da sessão:** a aplicação salva a página aberta, o Pokémon selecionado, o estado dos detalhes nos favoritos e a posição de rolagem. Ao atualizar a página, tenta restaurar essas informações.
+- **Endereço e título dinâmicos:** o fragmento da URL e o título da aba são atualizados conforme a seção, o filtro ou o Pokémon selecionado.
+- **Guia de informações:** a janela **Como usar a Pokédex?** explica os tipos, habilidades, medidas, estatísticas, formas alternativas, busca e evoluções.
+- **Janela de créditos e direitos autorais:** apresenta informações sobre Pokémon, PokéAPI, imagens, fonte tipográfica, bibliotecas e autoria do código.
 
-O projeto está publicado na **Vercel**. Para gerar uma nova versão, execute `npm run build`; a pasta de saída do Vite é `dist`.
 
-## Como a API foi utilizada
 
-1. **Requisição HTTP.** O arquivo `src/services/pokeapi.ts` usa `fetch` com `async/await` para fazer uma requisição `GET` a `https://pokeapi.co/api/v2/pokemon/{nome ou número}`. Exemplos: `.../pokemon/pikachu` ou `.../pokemon/25`. O texto digitado é padronizado (minúsculas e espaços substituídos por hífen) antes de ser usado na URL.
-2. **Resposta.** A API devolve um JSON. O código verifica o status HTTP: `404` indica que o Pokémon não foi encontrado (`PokemonNotFoundError`); outros erros geram uma exceção genérica. Quando a resposta é válida, `response.json()` converte o conteúdo em um objeto JavaScript tipado pela interface `Pokemon`, definida em `src/types.ts`.
-3. **Estado.** Em `src/App.tsx`, o React usa `useState` para guardar o Pokémon recebido, o estado de carregamento e mensagens de erro. Quando esses estados mudam, a interface é atualizada.
-4. **Tratamento de erros.** A busca utiliza `try / catch / finally`: o `catch` apresenta uma mensagem adequada para Pokémon não encontrado ou falha de conexão, e o `finally` encerra o estado de carregamento. Um contador (`useRef`) impede que uma resposta antiga sobrescreva uma busca mais recente.
-5. **Exibição dos dados** (`src/components/PokemonCard.tsx`):
-   - imagem: `sprites.other["official-artwork"]` e `front_shiny` para a versão Shiny;
-   - nome e número: `name` e `id`;
-   - tipos: `types[].type.name`, renderizados com `map`;
-   - altura e peso: `height` (decímetros convertidos para metros) e `weight` (hectogramas convertidos para quilogramas);
-   - habilidades: `abilities[].ability.name`;
-   - estatísticas: `stats[].base_stat`, exibidas em barras.
-6. **Anterior / Próximo.** Os botões fazem uma nova consulta usando o ID atual menos 1 ou mais 1.
-7. **Evoluções.** O Pokémon possui uma URL de espécie em `species.url`. A função `fetchEvolutions` consulta os dados da espécie para obter `evolution_chain.url` e, em seguida, consulta a cadeia evolutiva. A estrutura aninhada `chain.evolves_to[]` é percorrida para montar as etapas e permitir a seleção de outra evolução.
-8. **Lista e autocompletar.** A consulta `GET /pokemon?limit=100000` carrega os nomes e URLs dos Pokémon. A função `isAlternateForm` separa os Pokémon oficiais das formas alternativas. A lista apresenta os resultados em páginas de 30 itens, e os mesmos dados alimentam as sugestões do campo de pesquisa.
-9. **Favoritos.** O hook `src/hooks/useFavorites.ts` salva pares de nome e número no `localStorage` do navegador. Os favoritos são restaurados quando a aplicação é aberta e podem ser adicionados ou removidos pela ficha ou pelos cards. A aba `Favoritos` exibe os Pokémon salvos; não é necessário criar uma conta.
-10. **Filtro por tipo.** A seleção de um elemento consulta os Pokémon relacionados a esse tipo na PokéAPI. Pokémon com dois tipos aparecem quando possuem o elemento escolhido, e os cards identificam visualmente os dois tipos.
+
 
 ## Estrutura do projeto
 
 ```text
 pokedex/
+├── docs/
+│   └── screenshot.png             # captura de tela
+├── public/
+│   └── pokeball.svg               # favicon
+├── src/
+│   ├── components/
+│   │   ├── Backpack.tsx           # página e catálogo de favoritos
+│   │   ├── CreditsModal.tsx       # créditos e direitos autorais
+│   │   ├── EvolutionChain.tsx     # cadeia evolutiva clicável
+│   │   ├── FavoriteHeart.tsx      # ícone de favoritos
+│   │   ├── InfoModal.tsx          # guia de uso da Pokédex
+│   │   ├── Landing.tsx            # tela inicial e animação da Poké Bola
+│   │   ├── PokemonCard.tsx        # ficha de detalhes do Pokémon
+│   │   ├── PokemonList.tsx        # catálogo, abas e filtro por tipo
+│   │   ├── SearchBar.tsx          # pesquisa e sugestões automáticas
+│   │   ├── SiteFooter.tsx         # rodapé e links
+│   │   └── SiteHeader.tsx         # cabeçalho e navegação
+│   ├── hooks/
+│   │   ├── useAllPokemon.ts       # carregamento da lista de Pokémon
+│   │   └── useFavorites.ts        # gerenciamento dos favoritos no LocalStorage
+│   ├── services/
+│   │   └── pokeapi.ts             # consultas à PokéAPI e cache de evoluções
+│   ├── App.tsx                    # estado, sessão, tema e composição da aplicação
+│   ├── main.tsx                   # ponto de entrada do React
+│   ├── styles.css                 # estilos, cenários, animações e responsividade
+│   ├── typeInfo.ts                # nomes e cores dos tipos
+│   └── types.ts                   # tipos TypeScript dos dados
+├── .gitignore
 ├── index.html
 ├── package.json
 ├── package-lock.json
 ├── tsconfig.json
 ├── vite.config.ts
-├── THIRD_PARTY_NOTICES.md
-├── docs/                         # captura de tela: screenshot.png
-├── public/
-│   └── pokeball.svg               # favicon
-└── src/
-    ├── main.tsx                   # ponto de entrada do React
-    ├── App.tsx                    # estado e organização da aplicação
-    ├── types.ts                   # tipos TypeScript dos dados da API
-    ├── typeInfo.ts                # nomes e cores dos tipos Pokémon
-    ├── styles.css                 # estilos, animações e responsividade
-    ├── services/
-    │   └── pokeapi.ts              # consultas à PokéAPI
-    ├── hooks/
-    │   ├── useAllPokemon.ts        # carrega a lista de Pokémon
-    │   └── useFavorites.ts         # favoritos persistidos no LocalStorage
-    └── components/
-        ├── Landing.tsx             # tela inicial e animação da Poké Bola
-        ├── SiteHeader.tsx          # cabeçalho e navegação
-        ├── SiteFooter.tsx          # rodapé e créditos
-        ├── SearchBar.tsx            # pesquisa e autocompletar
-        ├── PokemonCard.tsx          # ficha de detalhes do Pokémon
-        ├── PokemonList.tsx          # catálogo, filtros e favoritos
-        ├── FavoritePokeball.tsx     # ícone de Poké Bola aberta/fechada para favoritos
-        ├── EvolutionChain.tsx       # cadeia evolutiva clicável
-        ├── InfoModal.tsx            # explicações de uso e informações
-        └── CreditsModal.tsx         # créditos e direitos autorais
+├── THIRD_PARTY_NOTICES.md         # avisos e licenças de terceiros
+└── README.md
 ```
 
 ## Créditos e direitos autorais
 
-A Pokédex possui uma janela de **Créditos e direitos autorais**, disponível no rodapé e na tela inicial. Ela identifica a propriedade intelectual de Pokémon, as fontes de dados e imagens, a tipografia, as bibliotecas utilizadas e a autoria do código original.
+Este é um projeto independente, sem vínculo oficial com a Nintendo, a The Pokémon Company, a Game Freak ou a Creatures Inc. Os dados dos Pokémon são consultados pela **[PokéAPI](https://pokeapi.co/)**, e os sprites são carregados dos recursos do projeto **[PokeAPI/sprites](https://github.com/PokeAPI/sprites)**.
 
-Os avisos e links das licenças de terceiros também estão documentados em [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+O código original da aplicação é de **Luciano ([@LucianoMRO](https://github.com/LucianoMRO))**. Os direitos sobre Pokémon, suas marcas, personagens e imagens permanecem com seus respectivos titulares. Consulte [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) para os avisos de direitos autorais, fontes e licenças de terceiros.

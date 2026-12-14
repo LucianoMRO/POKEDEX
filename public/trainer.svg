@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 180" role="img" aria-label="Treinador Pokémon">
+  <defs>
+    <linearGradient id="jacket" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#48c4be"/>
+      <stop offset="1" stop-color="#167c91"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#9be46e"/>
+      <stop offset="1" stop-color="#3cae68"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="66" cy="169" rx="35" ry="7" fill="#164b28" opacity=".28"/>
+  <!-- Boots and legs -->
+  <path d="M42 124 38 153 32 162 34 168 57 168 62 160 58 126Z" fill="#303b65" stroke="#17213e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m72 124 4 29 8 9-2 6H60l-4-7 5-10-2-27Z" fill="#303b65" stroke="#17213e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M31 158h26l4 8-4 6H29l-4-5Z" fill="#f1a64c" stroke="#17213e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M59 164h28l7 7-3 5H58l-4-5Z" fill="#f1a64c" stroke="#17213e" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Backpack -->
+  <path d="M82 68q20 4 22 24l-4 34-18-1-8-43Z" fill="#e7a642" stroke="#27314d" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m88 82 10 7-2 19-10-5Z" fill="#f7cb68"/>
+  <!-- Body and arms -->
+  <path d="M42 62q23-12 40 5l9 56q-25 16-53 1l-4-43Z" fill="url(#jacket)" stroke="#172b4d" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m43 72-17 21 4 31 12 2 8-30Z" fill="#2c9ca8" stroke="#172b4d" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m79 70 18 18-4 29-12 5-8-29Z" fill="#2c9ca8" stroke="#172b4d" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M31 118q-3 7 4 12l8-1 2-10-8-6Z" fill="#e8a16f" stroke="#172b4d" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M79 116q-2 8 5 13l8-3 2-9-9-6Z" fill="#e8a16f" stroke="#172b4d" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Collar and scarf -->
+  <path d="m48 65 16 15 17-14-5 26-13 8-13-10Z" fill="#f0c75e" stroke="#172b4d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m61 91 13 2-5 21-12-8Z" fill="#f0c75e"/>
+  <!-- Head -->
+  <path d="M39 32q1-22 26-23 26 1 27 27l-5 26q-8 17-24 17-19-2-25-20Z" fill="#eaa77b" stroke="#17213e" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M38 47q-8-14 0-29 8-17 30-16 18 1 27 16l-8 16-10-8-7 8-12-8-9 13Z" fill="#40365f" stroke="#17213e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M41 22q6-17 26-17 18 0 27 15l-4 9-18-6-15 9-13-3Z" fill="url(#cap)" stroke="#17213e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M37 28q24-10 58-2l-2 9q-31-4-56 4Z" fill="#e7c95f" stroke="#17213e" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M65 14q6-2 11 1l-4 7-10 1Z" fill="#f4df86"/>
+  <!-- Face details -->
+  <path d="M49 48q5-4 10 0M72 48q5-4 10 0" fill="none" stroke="#44304a" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="56" cy="55" rx="3" ry="4" fill="#28304f"/>
+  <ellipse cx="77" cy="55" rx="3" ry="4" fill="#28304f"/>
+  <path d="M61 65q7 6 14 0" fill="none" stroke="#a34e51" stroke-width="3" stroke-linecap="round"/>
+  <!-- Jacket details -->
+  <path d="m64 98 1 28M47 105l9 4M77 105l-8 4" stroke="#d1f1db" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="66" cy="113" r="3" fill="#f0c75e"/>
+</svg>

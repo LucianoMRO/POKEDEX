@@ -1,13 +1,29 @@
 interface SiteHeaderProps {
   variant: "landing" | "app";
+  // Qual página da Pokédex está aberta (só usado na variante "app").
+  activeView?: "home" | "bag";
+  // Quantos Pokémon estão favoritados (aparece ao lado de "Favoritos").
+  favoritesCount?: number;
   onStart?: () => void;
   onHome?: () => void;
   onInfo?: () => void;
-  onCredits: () => void;
+  onFavorites?: () => void;
+  onPokedex?: () => void;
+  onCredits?: () => void;
 }
 
 // Cabeçalho compartilhado pela tela inicial e pela Pokédex.
-export default function SiteHeader({ variant, onStart, onHome, onInfo, onCredits }: SiteHeaderProps) {
+export default function SiteHeader({
+  variant,
+  activeView = "home",
+  favoritesCount = 0,
+  onStart,
+  onHome,
+  onInfo,
+  onFavorites,
+  onPokedex,
+  onCredits,
+}: SiteHeaderProps) {
   return (
     <header className="site-header" id="topo">
       <button type="button" className="site-brand" onClick={onHome} aria-label="Voltar à tela inicial da Pokédex">
@@ -20,14 +36,27 @@ export default function SiteHeader({ variant, onStart, onHome, onInfo, onCredits
           <>
             <a href="#inicio">Início</a>
             <button type="button" className="site-nav-action" onClick={onStart}>Explorar Pokédex</button>
-            <button type="button" className="site-nav-link" onClick={onCredits}>Créditos</button>
+            {onCredits && <button type="button" className="site-nav-link" onClick={onCredits}>Créditos</button>}
           </>
         ) : (
           <>
-            <a href="#busca">Buscar</a>
-            <a href="#lista-pokemon">Pokémon</a>
-            <a href="#elementos">Elementos</a>
-            <button type="button" className="site-nav-link" onClick={onCredits}>Créditos</button>
+            <button
+              type="button"
+              className={`site-nav-link${activeView === "home" ? " is-current" : ""}`}
+              onClick={onPokedex}
+              aria-current={activeView === "home" ? "page" : undefined}
+            >
+              Pokédex
+            </button>
+            <button
+              type="button"
+              className={`site-nav-link nav-favorites${activeView === "bag" ? " is-current" : ""}`}
+              onClick={onFavorites}
+              aria-current={activeView === "bag" ? "page" : undefined}
+            >
+              Favoritos
+              <span className="nav-count" aria-label={`${favoritesCount} Pokémon favoritados`}>{favoritesCount}</span>
+            </button>
           </>
         )}
       </nav>

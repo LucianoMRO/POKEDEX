@@ -3,10 +3,12 @@ interface SiteFooterProps {
   onStart?: () => void;
   onHome?: () => void;
   onCredits: () => void;
+  // Na página da mochila não existem busca, lista nem filtro, então esses links são escondidos.
+  showListLinks?: boolean;
 }
 
 // Rodapé compartilhado com navegação, aviso de independência e atribuições.
-export default function SiteFooter({ variant, onStart, onHome, onCredits }: SiteFooterProps) {
+export default function SiteFooter({ variant, onStart, onHome, onCredits, showListLinks = true }: SiteFooterProps) {
   return (
     <footer className="site-footer" id="sobre-footer">
       <div className="footer-main">
@@ -24,10 +26,13 @@ export default function SiteFooter({ variant, onStart, onHome, onCredits }: Site
             </>
           ) : (
             <>
-              <a href="#busca">Buscar Pokémon</a>
-              <a href="#lista-pokemon">Lista de Pokémon</a>
-              <a href="#elementos">Filtrar por elemento</a>
-              <a href="#topo">Voltar ao topo ↑</a>
+              {showListLinks && (
+                <>
+                  <a href="#busca">Buscar Pokémon</a>
+                  <a href="#lista-pokemon">Lista de Pokémon</a>
+                  <a href="#elementos">Filtrar por elemento</a>
+                </>
+              )}
             </>
           )}
           <button type="button" onClick={onCredits}>Créditos e direitos autorais</button>

@@ -7,11 +7,22 @@ interface InfoModalProps {
 // Explica os principais dados e controles exibidos na Pokédex.
 export default function InfoModal({ onClose }: InfoModalProps) {
   useEffect(() => {
+    // Impede que a página por trás do guia role enquanto a janela estiver aberta.
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousDocumentOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
     }
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousDocumentOverflow;
+    };
   }, [onClose]);
 
   return (

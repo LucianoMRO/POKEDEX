@@ -4,7 +4,7 @@ import type { Pokemon } from "../types";
 import { getTypeInfo } from "../typeInfo";
 import { isAlternateForm } from "../services/pokeapi";
 import EvolutionChain from "./EvolutionChain";
-import FavoritePokeball from "./FavoritePokeball";
+import FavoriteHeart from "./FavoriteHeart";
 
 // Propriedades recebidas do App.
 interface PokemonCardProps {
@@ -16,6 +16,8 @@ interface PokemonCardProps {
   onNext: () => void;
   // Abre outro Pokémon (usado ao clicar em uma evolução).
   onSelect: (name: string) => void;
+  // Fecha o painel de detalhes e retorna ao fundo padrão.
+  onClose: () => void;
   isFavorite: boolean;
   onToggleFavorite: () => void;
 }
@@ -37,7 +39,7 @@ const MAX_STAT = 255;
 const formatMeasure = (value: number) => (value / 10).toLocaleString("pt-BR");
 
 // Mostra todos os dados de um Pokémon: imagem, nome, número, tipos, medidas, habilidades e estatísticas.
-export default function PokemonCard({ pokemon, loading, onPrevious, onNext, onSelect, isFavorite, onToggleFavorite }: PokemonCardProps) {
+export default function PokemonCard({ pokemon, loading, onPrevious, onNext, onSelect, onClose, isFavorite, onToggleFavorite }: PokemonCardProps) {
   // Controla se a imagem exibida é a versão Shiny.
   const [shiny, setShiny] = useState(false);
 
@@ -52,9 +54,14 @@ export default function PokemonCard({ pokemon, loading, onPrevious, onNext, onSe
 
   // A cor de destaque da interface é a cor do primeiro tipo do Pokémon.
   const accent = getTypeInfo(pokemon.types[0]?.type.name ?? "").color;
+  const accentSecondary = getTypeInfo(pokemon.types[1]?.type.name ?? pokemon.types[0]?.type.name ?? "").color;
 
   return (
-    <article className="card" aria-busy={loading} style={{ "--accent": accent } as CSSProperties}>
+    <article
+      className="card"
+      aria-busy={loading}
+      style={{ "--accent": accent, "--accent-secondary": accentSecondary } as CSSProperties}
+    >
       <div className="card-top">
         <span className={isForm ? "number form" : "number"}>
           {isForm ? "Forma alternativa" : `#${String(pokemon.id).padStart(3, "0")}`}
@@ -68,20 +75,27 @@ export default function PokemonCard({ pokemon, loading, onPrevious, onNext, onSe
             className={`favorite-toggle detail-favorite${isFavorite ? " is-favorite" : ""}`}
             onClick={onToggleFavorite}
             aria-pressed={isFavorite}
-            aria-label={isFavorite
-              ? `Poké Bola fechada. Clique para abrir e remover ${pokemon.name} dos favoritos.`
-              : `Poké Bola aberta. Clique para fechar e favoritar ${pokemon.name}.`}
-            title={isFavorite ? "Poké Bola fechada — clique para desfavoritar" : "Poké Bola aberta — clique para favoritar"}
+            aria-label={isFavorite ? `Remover ${pokemon.name} dos favoritos` : `Favoritar ${pokemon.name}`}
+            title={isFavorite ? "Remover dos favoritos" : "Favoritar"}
           >
-            <FavoritePokeball isFavorite={isFavorite} size={36} />
+            <FavoriteHeart isFavorite={isFavorite} size={26} />
           </button>
           <button type="button" className="shiny-button" onClick={() => setShiny(!shiny)} disabled={!shinyImage}>
             {shiny ? "Ver normal" : "Ver Shiny"}
           </button>
+          <button
+            type="button"
+            className="detail-close"
+            onClick={onClose}
+            aria-label={`Fechar detalhes de ${pokemon.name}`}
+            title="Fechar detalhes"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
         </div>
       </div>
 
-      <div>
+      <section className="pokemon-identity" aria-label="Identificação do Pokémon">
         <div className="screen">
           {image ? <img src={image} alt={`Imagem de ${pokemon.name}`} /> : <p>Sem imagem</p>}
         </div>
@@ -101,9 +115,9 @@ export default function PokemonCard({ pokemon, loading, onPrevious, onNext, onSe
             );
           })}
         </ul>
-      </div>
+      </section>
 
-      <div>
+      <section className="pokemon-meta" aria-label="Informações e habilidades">
         <dl className="info">
           <div>
             <dt>Altura</dt>
@@ -124,20 +138,24 @@ export default function PokemonCard({ pokemon, loading, onPrevious, onNext, onSe
             </li>
           ))}
         </ul>
+      </section>
 
+      <section className="pokemon-stats" aria-label="Estatísticas do Pokémon">
         <h3 className="section-title">Estatísticas</h3>
-        <ul className="stats">
-          {pokemon.stats.map(({ stat, base_stat }) => (
-            <li key={stat.name} className="stat">
-              <span>{STAT_LABELS[stat.name] ?? stat.name}</span>
-              <strong>{base_stat}</strong>
-              <div className="bar">
-                <div className="bar-fill" style={{ width: `${Math.min((base_stat / MAX_STAT) * 100, 100)}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+        <div className="stats-panel">
+          <ul className="stats">
+            {pokemon.stats.map(({ stat, base_stat }) => (
+              <li key={stat.name} className="stat">
+                <span>{STAT_LABELS[stat.name] ?? stat.name}</span>
+                <strong>{base_stat}</strong>
+                <div className="bar">
+                  <div className="bar-fill" style={{ width: `${Math.min((base_stat / MAX_STAT) * 100, 100)}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <section className="evolutions">
         <h3 className="section-title">Evoluções</h3>

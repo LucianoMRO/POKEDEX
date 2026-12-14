@@ -7,11 +7,22 @@ interface CreditsModalProps {
 // Explica a origem dos dados e ativos externos e separa esses direitos do código original.
 export default function CreditsModal({ onClose }: CreditsModalProps) {
   useEffect(() => {
+    // Trava a página de fundo e deixa a rolagem somente dentro do painel de créditos.
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousDocumentOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
     }
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousDocumentOverflow;
+    };
   }, [onClose]);
 
   return (
