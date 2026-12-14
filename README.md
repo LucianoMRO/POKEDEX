@@ -80,6 +80,7 @@ As consultas são realizadas em `src/services/pokeapi.ts`:
 - **Janela de créditos e direitos autorais:** apresenta informações sobre Pokémon, PokéAPI, imagens, fonte tipográfica, bibliotecas e autoria do código.
 
 
+O projeto está publicado na **Vercel**.
 
 
 
