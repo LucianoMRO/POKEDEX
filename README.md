@@ -18,7 +18,7 @@ Pokédex interativa desenvolvida com **React, TypeScript e Vite**. A aplicação
 - PokéAPI
 - LocalStorage do navegador
 
-Aqui está a seção **Como utilizei a PokéAPI**, escrita com base no código atual do seu projeto, pronta para copiar e colar no README:
+
 
 ## Como utilizei a PokéAPI
 
